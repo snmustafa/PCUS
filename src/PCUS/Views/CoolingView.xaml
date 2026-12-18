@@ -1,0 +1,141 @@
+<UserControl x:Class="Pcus.Views.CoolingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Pcus.Controls">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="19,0,19,18">
+
+            <!-- Header -->
+            <Grid Margin="9,2,9,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource HeaderIcon}">
+                    <c:IconView Width="26" Height="26" IconKey="Icon.Fan" Stroke="{StaticResource Brush.Info}" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="{c:T nav_cooling}" FontSize="24" FontWeight="SemiBold" FontFamily="{StaticResource Font.Display}" />
+                    <TextBlock FontSize="13" Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextMuted}">
+                        <Run Text="{c:T lbl_cooler}" /><Run Text="{Binding CoolerTitle, Mode=OneWay}" Foreground="{DynamicResource Brush.Text}" />
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <!-- Summary -->
+            <UniformGrid Columns="4">
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <TextBlock Text="{c:T nav_cpu}" Style="{StaticResource Text.Label}" />
+                        <TextBlock Text="{Binding CpuTemp}" Style="{StaticResource Text.TileValue}" Foreground="{Binding CpuLevel, Converter={StaticResource LevelBrushWhite}}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <TextBlock Text="{c:T nav_gpu}" Style="{StaticResource Text.Label}" />
+                        <TextBlock Text="{Binding GpuTemp}" Style="{StaticResource Text.TileValue}" Foreground="{Binding GpuLevel, Converter={StaticResource LevelBrushWhite}}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <TextBlock Text="{c:T board_max_temp}" Style="{StaticResource Text.Label}" />
+                        <TextBlock Text="{Binding BoardTemp}" Style="{StaticResource Text.TileValue}" Foreground="{Binding BoardLevel, Converter={StaticResource LevelBrushWhite}}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <TextBlock Text="{c:T fans_detected}" Style="{StaticResource Text.Label}" />
+                        <TextBlock Text="{Binding FanCount}" Style="{StaticResource Text.TileValue}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Cooler -->
+            <Border Style="{StaticResource Section}" Padding="22,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource Brush.CardInner}">
+                        <c:IconView Width="20" Height="20" IconKey="Icon.Drop" Stroke="{StaticResource Brush.Info}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CoolerTitle}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding CoolerDetail}" Style="{StaticResource Text.Small}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Fans -->
+            <TextBlock Text="{c:T fans_title}" Style="{StaticResource Text.SectionTitle}" Margin="9,10,9,4" />
+            <Border Style="{StaticResource Section}" Visibility="{Binding HasFans, Converter={StaticResource BoolVis}, ConverterParameter=Invert}">
+                <TextBlock Text="{c:T fans_none}" Style="{StaticResource Text.RowDesc}" FontSize="13" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Fans}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Section}" Padding="20,16">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="11" Background="{DynamicResource Brush.CardInner}">
+                                        <c:IconView Width="19" Height="19">
+                                            <c:IconView.Style>
+                                                <Style TargetType="c:IconView">
+                                                    <Setter Property="Stroke" Value="{StaticResource Brush.Board}" />
+                                                    <Setter Property="IconKey" Value="Icon.Fan" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SourceKind}" Value="gpu">
+                                                            <Setter Property="Stroke" Value="{StaticResource Brush.Gpu}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding SourceKind}" Value="pump">
+                                                            <Setter Property="Stroke" Value="{StaticResource Brush.Info}" />
+                                                            <Setter Property="IconKey" Value="Icon.Drop" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding SourceKind}" Value="cooler">
+                                                            <Setter Property="Stroke" Value="{StaticResource Brush.Info}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </c:IconView.Style>
+                                        </c:IconView>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Source}" Style="{StaticResource Text.Small}" FontSize="11.5" ToolTip="{Binding Source}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,14,0,0">
+                                    <TextBlock Text="{Binding RpmText}" FontSize="24" FontWeight="SemiBold" FontFamily="{StaticResource Font.Number}" />
+                                    <TextBlock Text="{Binding DutyText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.TextDim}" />
+                                </Grid>
+                                <c:MeterBar Height="5" Margin="0,8,0,0" Value="{Binding Duty}" Fill="{StaticResource Brush.Info}"
+                                            Visibility="{Binding HasDuty, Converter={StaticResource BoolVis}}" />
+                                <c:Sparkline Height="46" Margin="0,10,0,0" Values="{Binding RpmHistory}" Capacity="60" Stroke="{StaticResource Brush.Info}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Temperatures -->
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Text="{c:T temps_title}" Style="{StaticResource Text.SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Temperatures}" ItemTemplate="{StaticResource ValueRowTemplate}" Focusable="False" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

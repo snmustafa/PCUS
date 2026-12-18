@@ -1,0 +1,112 @@
+<Window x:Class="Pcus.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Pcus.Controls"
+        Title="PCUS"
+        Icon="/Assets/pcus.ico"
+        Width="1480" Height="920" MinWidth="1180" MinHeight="760"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Bg}"
+        Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{StaticResource Font.Ui}"
+        UseLayoutRounding="True">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="Root">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="96" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ═══ Left navigation ═══ -->
+            <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <!-- Logo -->
+                    <Image DockPanel.Dock="Top" Source="/Assets/pcus-logo.png" Width="44" Height="44" Margin="0,18,0,16"
+                           RenderOptions.BitmapScalingMode="HighQuality" ToolTip="PCUS" />
+
+                    <!-- Bottom group: Settings -->
+                    <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding BottomItems}" Focusable="False" Margin="0,4,0,10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource NavButton}"
+                                        ToolTip="{Binding Title}"
+                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border DockPanel.Dock="Bottom" Height="1" Margin="22,4" Background="{DynamicResource Brush.Border}" />
+
+                    <!-- Hardware pages (scrollable in small windows) -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding NavItems}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource NavButton}"
+                                            ToolTip="{Binding Title}"
+                                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ═══ Content ═══ -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="44" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Title bar (draggable) -->
+                <Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Button Style="{StaticResource WindowButton}" Tag="{StaticResource Win.Min}" Click="OnMinimize"
+                                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{c:T win_min}" />
+                        <Button x:Name="MaxButton" Style="{StaticResource WindowButton}" Tag="{StaticResource Win.Max}" Click="OnMaximize"
+                                WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <Button Style="{StaticResource CloseButton}" Tag="{StaticResource Win.Close}" Click="OnClose"
+                                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{c:T win_close}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Warning banner: no administrator rights or the sensor driver couldn't be opened -->
+                <StackPanel Grid.Row="1" Margin="28,0,28,6">
+                    <Border CornerRadius="12" Padding="14,10" Margin="0,0,0,6" Background="#1FFBBF24" BorderBrush="#55FBBF24" BorderThickness="1"
+                            Visibility="{Binding IsAdmin, Converter={StaticResource BoolVis}, ConverterParameter=Invert}">
+                        <StackPanel Orientation="Horizontal">
+                            <c:IconView Width="18" Height="18" IconKey="Icon.Shield" Stroke="{StaticResource Brush.Warn}" />
+                            <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" TextWrapping="Wrap"
+                                       Text="{c:T admin_warning}" />
+                        </StackPanel>
+                    </Border>
+                    <!-- Sensor driver (PawnIO) status -->
+                    <Border CornerRadius="12" Padding="14,10" Margin="0,0,0,6" Background="#1F60A5FA" BorderBrush="#5560A5FA" BorderThickness="1"
+                            Visibility="{Binding HasDriverStatus, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <c:IconView Width="18" Height="18" IconKey="Icon.Shield" Stroke="{StaticResource Brush.Info}" />
+                            <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" TextWrapping="Wrap" Text="{Binding DriverStatus}" />
+                        </StackPanel>
+                    </Border>
+                    <Border CornerRadius="12" Padding="14,10" Background="#1FF43F5E" BorderBrush="#55F43F5E" BorderThickness="1"
+                            Visibility="{Binding HasSensorError, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <c:IconView Width="18" Height="18" IconKey="Icon.Shield" Stroke="{StaticResource Brush.Hot}" />
+                            <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" TextWrapping="Wrap" Text="{Binding SensorError}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <c:TransitionContentControl Grid.Row="2" Content="{Binding CurrentPage}" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

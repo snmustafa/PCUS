@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the system tray icon (NotifyIcon) -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Pcus</RootNamespace>
+    <AssemblyName>PCUS</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\pcus.ico</ApplicationIcon>
+    <Product>PCUS</Product>
+    <AssemblyTitle>PCUS</AssemblyTitle>
+    <Company>Mustafa</Company>
+    <Copyright>© 2026 Mustafa</Copyright>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- So it can also be compiled on Linux/macOS (build only; running requires Windows) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>
+    <!-- WFAC010: WPF app; the DPI setting must be in app.manifest (WinForms is only used for the tray icon) -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <!-- Lightweight: no background GC thread, less memory allocated -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <Version>0.5.0</Version>
+  </PropertyGroup>
+
+  <!-- WinForms implicit usings clash with WPF types (Application, Button, MessageBox...). Removed. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Temperature, voltage, fan, SMART and GPU sensors.
+         0.9.5 and later use the PawnIO driver instead of WinRing0, which Defender blocks. -->
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <!-- WMI / CIM queries (LibreHardwareMonitorLib 0.9.6 requires at least 10.0.2) -->
+    <PackageReference Include="System.Management" Version="10.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Steer the GC toward saving memory (0-9; 5 = balanced) -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\pcus.ico" />
+    <Resource Include="Assets\pcus-logo.png" />
+  </ItemGroup>
+
+  <!-- PawnIO installer: downloaded by build.bat and embedded in the exe.
+       If the file is missing (e.g. no internet), the app still builds; the driver can be installed manually. -->
+  <ItemGroup Condition="Exists('Assets\PawnIO_setup.exe')">
+    <EmbeddedResource Include="Assets\PawnIO_setup.exe" LogicalName="PawnIO_setup.exe" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,108 @@
+<UserControl x:Class="Pcus.Views.Cards.RamCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Pcus.Controls">
+
+    <!-- MEMORY (purple section) -->
+    <c:HardwareCard Title="{c:T card_ram}" IconKey="Icon.Ram"
+                    Subtitle="{Binding Subtitle}"
+                    Accent="{StaticResource Color.Ram}">
+
+        <c:HardwareCard.Badge>
+            <Border Style="{StaticResource Pill}">
+                <TextBlock Text="{Binding TypeText}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Brush.Ram}" />
+            </Border>
+        </c:HardwareCard.Badge>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" MinHeight="30" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Large percentage + used / free -->
+            <Grid>
+                <TextBlock FontFamily="{StaticResource Font.Number}" VerticalAlignment="Bottom">
+                    <Run Text="{c:T pct_pre}" FontSize="20" Foreground="{DynamicResource Brush.TextDim}" /><Run Text="{Binding PercentText, Mode=OneWay}" FontSize="44" FontWeight="SemiBold" /><Run Text="{c:T pct_post}" FontSize="20" Foreground="{DynamicResource Brush.TextDim}" />
+                </TextBlock>
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource Brush.Ram}" VerticalAlignment="Center" />
+                        <TextBlock Margin="7,0,0,0" FontSize="12.5" FontFamily="{StaticResource Font.Number}">
+                            <Run Text="{Binding UsedText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="{c:T ram_in_use}" Foreground="{DynamicResource Brush.TextMuted}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource Brush.Track}" Stroke="#40FFFFFF" StrokeThickness="1" VerticalAlignment="Center" />
+                        <TextBlock Margin="7,0,0,0" FontSize="12.5" FontFamily="{StaticResource Font.Number}">
+                            <Run Text="{Binding FreeText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="{c:T ram_free}" Foreground="{DynamicResource Brush.TextMuted}" /><Run Text="{Binding TotalText, StringFormat='  /  {0}', Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" />
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <c:MeterBar Grid.Row="1" Height="8" Margin="0,8,0,0" Value="{Binding Percent}"
+                        Fill="{Binding Level, Converter={StaticResource RamUsageBrush}}" />
+
+            <!-- Modules: each shown separately -->
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Modules}" Margin="0,12,0,0" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Inner}" Margin="0,0,6,0" Padding="9,8" ToolTip="{Binding Detail}">
+                            <StackPanel>
+                                <!-- Memory module drawing -->
+                                <Grid Height="16" Margin="0,0,0,7">
+                                    <Border CornerRadius="2" Background="#338B5CF6" BorderBrush="#808B5CF6" BorderThickness="1" />
+                                    <UniformGrid Rows="1" Margin="4,3,4,4">
+                                        <Border Background="#99000000" Margin="1,0" CornerRadius="1" />
+                                        <Border Background="#99000000" Margin="1,0" CornerRadius="1" />
+                                        <Border Background="#99000000" Margin="1,0" CornerRadius="1" />
+                                        <Border Background="#99000000" Margin="1,0" CornerRadius="1" />
+                                    </UniformGrid>
+                                    <Border Height="2" VerticalAlignment="Bottom" Margin="3,0" Background="#B0C99A3A" />
+                                </Grid>
+                                <TextBlock Text="{Binding Capacity}" FontFamily="{StaticResource Font.Number}" FontSize="13.5" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Brand}" Style="{StaticResource Text.Small}" FontSize="11" />
+                                <TextBlock Text="{Binding Slot}" Style="{StaticResource Text.Label}" FontSize="9.5" Margin="0,1,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Usage history -->
+            <Grid Grid.Row="3" Margin="0,10,0,0">
+                <c:Sparkline Values="{Binding UsageHistory}" Stroke="{StaticResource Brush.Ram}" Minimum="0" Maximum="100" Capacity="60" />
+                <TextBlock Text="{c:T lbl_usage_1m}" Style="{StaticResource Text.Label}" VerticalAlignment="Top" Opacity="0.85" />
+            </Grid>
+
+            <!-- Technical info -->
+            <UniformGrid Grid.Row="4" Columns="4" Margin="0,10,0,0">
+                <StackPanel Margin="0,0,8,0" ToolTip="{Binding SpeedTooltip}">
+                    <TextBlock Text="{c:T lbl_speed}" Style="{StaticResource Text.Label}" />
+                    <TextBlock Text="{Binding SpeedText}" Style="{StaticResource Text.Value}" FontSize="13.5" />
+                </StackPanel>
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="{c:T lbl_brand}" Style="{StaticResource Text.Label}" />
+                    <TextBlock Text="{Binding BrandText}" Style="{StaticResource Text.Value}" FontSize="13.5" ToolTip="{Binding BrandText}" />
+                </StackPanel>
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="{c:T lbl_module_slot}" Style="{StaticResource Text.Label}" />
+                    <TextBlock Text="{Binding SlotsText}" Style="{StaticResource Text.Value}" FontSize="13.5" />
+                </StackPanel>
+                <StackPanel ToolTip="{c:T ram_cl_tip}">
+                    <TextBlock Text="{c:T lbl_latency}" Style="{StaticResource Text.Label}" />
+                    <TextBlock Text="{Binding LatencyText}" Style="{StaticResource Text.Value}" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" FontFamily="{StaticResource Font.Ui}" FontWeight="Normal" Margin="0,5,0,0" />
+                </StackPanel>
+            </UniformGrid>
+        </Grid>
+    </c:HardwareCard>
+</UserControl>

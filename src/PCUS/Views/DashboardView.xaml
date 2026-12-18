@@ -1,0 +1,87 @@
+<UserControl x:Class="Pcus.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cards="clr-namespace:Pcus.Views.Cards"
+             xmlns:c="clr-namespace:Pcus.Controls">
+
+    <ScrollViewer x:Name="Root" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <!-- Cards fill the window height; the page scrolls if the window is very small -->
+        <Grid Margin="19,0,19,0" MinHeight="760"
+              Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="1*" />
+                <RowDefinition Height="1*" />
+            </Grid.RowDefinitions>
+
+            <!-- ═══ Page header ═══ -->
+            <Grid Margin="9,2,9,8">
+                <StackPanel>
+                    <TextBlock Text="{c:T dash_title}" FontSize="26" FontWeight="SemiBold" FontFamily="{StaticResource Font.Display}" />
+                    <TextBlock Text="{Binding MachineText}" FontSize="12.5" Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                </StackPanel>
+
+                <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" Padding="12,6">
+                    <StackPanel Orientation="Horizontal">
+                        <Grid Width="10" Height="10" VerticalAlignment="Center">
+                            <!-- Live data indicator: a pulsing dot -->
+                            <Ellipse x:Name="PulseRing" Fill="{StaticResource Brush.Ok}" Opacity="0.35" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <ScaleTransform />
+                                </Ellipse.RenderTransform>
+                                <Ellipse.Triggers>
+                                    <EventTrigger RoutedEvent="Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever" Timeline.DesiredFrameRate="30">
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.6" To="1.8" Duration="0:0:1.6" />
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.6" To="1.8" Duration="0:0:1.6" />
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.5" To="0" Duration="0:0:1.6" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource Brush.Ok}" />
+                        </Grid>
+                        <TextBlock Text="{c:T live}" Margin="8,0,0,0" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Ok}" VerticalAlignment="Center" />
+                        <TextBlock Margin="8,0,0,0" FontSize="11.5" Foreground="{DynamicResource Brush.TextDim}" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource Font.Number}" Text="{Binding StatusText}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ═══ Top row: Processor · Graphics card · RAM ═══ -->
+            <UniformGrid Grid.Row="1" Rows="1">
+                <cards:CpuCard DataContext="{Binding Cpu}" Cursor="Hand" ToolTip="{c:T open_details}">
+                    <cards:CpuCard.InputBindings>
+                        <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="nav_cpu" />
+                    </cards:CpuCard.InputBindings>
+                </cards:CpuCard>
+                <cards:GpuCard DataContext="{Binding Gpu}" Cursor="Hand" ToolTip="{c:T open_details}">
+                    <cards:GpuCard.InputBindings>
+                        <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="nav_gpu" />
+                    </cards:GpuCard.InputBindings>
+                </cards:GpuCard>
+                <cards:RamCard DataContext="{Binding Ram}" Cursor="Hand" ToolTip="{c:T open_details}">
+                    <cards:RamCard.InputBindings>
+                        <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="nav_ram" />
+                    </cards:RamCard.InputBindings>
+                </cards:RamCard>
+            </UniformGrid>
+
+            <!-- ═══ Bottom row: Storage · Motherboard ═══ -->
+            <UniformGrid Grid.Row="2" Rows="1" Margin="0,0,0,10">
+                <cards:StorageCard DataContext="{Binding Storage}" Cursor="Hand" ToolTip="{c:T open_details}">
+                    <cards:StorageCard.InputBindings>
+                        <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="nav_storage" />
+                    </cards:StorageCard.InputBindings>
+                </cards:StorageCard>
+                <cards:BoardCard DataContext="{Binding Board}" Cursor="Hand" ToolTip="{c:T open_details}">
+                    <cards:BoardCard.InputBindings>
+                        <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="nav_board" />
+                    </cards:BoardCard.InputBindings>
+                </cards:BoardCard>
+            </UniformGrid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,302 @@
+<UserControl x:Class="Pcus.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Pcus.Controls">
+
+    <UserControl.Resources>
+        <!-- Settings row: icon + title/description + control on the right -->
+        <Style x:Key="RowGrid" TargetType="Grid">
+            <Setter Property="Margin" Value="0,10,0,10" />
+        </Style>
+        <Style x:Key="RowIcon" TargetType="Border">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Background" Value="{DynamicResource Brush.CardInner}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Grid Margin="19,0,19,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="9,2,9,8">
+                <TextBlock Text="{c:T nav_settings}" FontSize="26" FontWeight="SemiBold" FontFamily="{StaticResource Font.Display}" />
+                <TextBlock Text="{Binding VersionText}" FontSize="12.5" Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+            </StackPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- ═══ Left column ═══ -->
+                <StackPanel>
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <TextBlock Text="{c:T set_general}" Style="{StaticResource Text.SectionTitle}" />
+
+                            <!-- Language -->
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Globe" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{c:T set_language}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T set_language_desc}" Style="{StaticResource Text.RowDesc}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <Button Style="{StaticResource Segment}" Content="Türkçe" Tag="{Binding IsTurkish}"
+                                            Command="{Binding SetLanguageCommand}" CommandParameter="tr" />
+                                    <Button Style="{StaticResource Segment}" Content="English" Tag="{Binding IsEnglish}" Margin="0"
+                                            Command="{Binding SetLanguageCommand}" CommandParameter="en" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Start with Windows -->
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Power" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{c:T set_autostart}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T set_autostart_desc}" Style="{StaticResource Text.RowDesc}" />
+                                    <TextBlock Text="{Binding AutoStartError}" Style="{StaticResource Text.RowDesc}" Foreground="{StaticResource Brush.Hot}"
+                                               Visibility="{Binding HasAutoStartError, Converter={StaticResource BoolVis}}" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="2" Style="{StaticResource Switch}" Margin="12,0,0,0" IsChecked="{Binding StartWithWindows}" />
+                            </Grid>
+
+                            <!-- Minimize to tray -->
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Tray" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{c:T set_tray}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T set_tray_desc}" Style="{StaticResource Text.RowDesc}" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="2" Style="{StaticResource Switch}" Margin="12,0,0,0" IsChecked="{Binding CloseToTray}" />
+                            </Grid>
+
+                            <!-- Notifications -->
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Bell" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{c:T set_notify}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T set_notify_desc}" Style="{StaticResource Text.RowDesc}" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="2" Style="{StaticResource Switch}" Margin="12,0,0,0" IsChecked="{Binding Notifications}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <TextBlock Text="{c:T set_monitoring}" Style="{StaticResource Text.SectionTitle}" />
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Refresh" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{c:T set_refresh}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T set_refresh_desc}" Style="{StaticResource Text.RowDesc}" />
+                                    <ItemsControl ItemsSource="{Binding RefreshOptions}" Margin="0,12,0,0" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Segment}" Content="{Binding Label}" Tag="{Binding IsSelected}"
+                                                        Command="{Binding DataContext.SetRefreshCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding Param}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═══ Right column ═══ -->
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <TextBlock Text="{c:T set_limits}" Style="{StaticResource Text.SectionTitle}" />
+                            <TextBlock Text="{c:T set_limits_desc}" Style="{StaticResource Text.RowDesc}" Margin="0,0,0,10" />
+
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Column="1" Text="{c:T set_warn}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" Foreground="{StaticResource Brush.Warn}" Margin="0,0,0,8" />
+                                <TextBlock Grid.Column="2" Text="{c:T set_hot}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" Foreground="{StaticResource Brush.Hot}" Margin="0,0,0,8" />
+
+                                <!-- Processor -->
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Cpu" Stroke="{StaticResource Brush.Cpu}" />
+                                    <TextBlock Text="{c:T card_cpu}" Style="{StaticResource Text.RowTitle}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="14,6,0,6">
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="CpuWarn:-5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Minus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                    <TextBlock Text="{Binding CpuWarn}" Width="58" TextAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource Font.Number}" FontSize="14" FontWeight="SemiBold" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="CpuWarn:5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Plus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="14,6,0,6">
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="CpuHot:-5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Minus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                    <TextBlock Text="{Binding CpuHot}" Width="58" TextAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource Font.Number}" FontSize="14" FontWeight="SemiBold" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="CpuHot:5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Plus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Graphics card -->
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Gpu" Stroke="{StaticResource Brush.Gpu}" />
+                                    <TextBlock Text="{c:T card_gpu}" Style="{StaticResource Text.RowTitle}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="14,6,0,6">
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="GpuWarn:-5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Minus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                    <TextBlock Text="{Binding GpuWarn}" Width="58" TextAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource Font.Number}" FontSize="14" FontWeight="SemiBold" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="GpuWarn:5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Plus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Margin="14,6,0,6">
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="GpuHot:-5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Minus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                    <TextBlock Text="{Binding GpuHot}" Width="58" TextAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource Font.Number}" FontSize="14" FontWeight="SemiBold" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding AdjustCommand}" CommandParameter="GpuHot:5">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.Plus" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Sensor driver -->
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <TextBlock Text="{c:T set_driver}" Style="{StaticResource Text.SectionTitle}" />
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Shield" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="PawnIO" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{Binding DriverStatusText}" Style="{StaticResource Text.RowDesc}" />
+                                    <TextBlock Text="{c:T set_driver_desc}" Style="{StaticResource Text.RowDesc}" Margin="0,6,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource Ghost}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                        Content="{c:T set_driver_install}" Command="{Binding InstallDriverCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Troubleshooting -->
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <TextBlock Text="{c:T set_support}" Style="{StaticResource Text.SectionTitle}" />
+                            <!-- PCUS's own resource usage -->
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Pulse" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{c:T set_resources}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T set_resources_desc}" Style="{StaticResource Text.RowDesc}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock HorizontalAlignment="Right" FontSize="14" FontWeight="SemiBold" FontFamily="{StaticResource Font.Number}">
+                                        <Run Text="RAM " Foreground="{DynamicResource Brush.TextMuted}" /><Run Text="{Binding AppRamText, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock HorizontalAlignment="Right" FontSize="14" FontWeight="SemiBold" FontFamily="{StaticResource Font.Number}" Margin="0,2,0,0">
+                                        <Run Text="CPU " Foreground="{DynamicResource Brush.TextMuted}" /><Run Text="{Binding AppCpuText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Folder" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{c:T set_logs}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T set_logs_desc}" Style="{StaticResource Text.RowDesc}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource Ghost}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                        Content="{c:T set_logs_open}" Command="{Binding OpenLogsCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

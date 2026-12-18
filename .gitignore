@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+dist/
+build.log
+*.user
+.vs/
+
+# Downloaded during build (embedded into PCUS.exe, not stored in the repo)
+src/PCUS/Assets/PawnIO_setup.exe
+publish.log
