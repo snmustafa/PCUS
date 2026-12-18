@@ -1,4 +1,4 @@
-using System.Management;
+﻿using System.Management;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using System.Text.RegularExpressions;
@@ -79,9 +79,11 @@ public static class SystemInfoService
             // Some BIOSes write meaningless labels like "CPU 1" or "U3E1" instead of the socket; we don't show those.
             if (socket is not null && Regex.IsMatch(socket, @"^(CPU\s*\d*|SOCKET\s*\d+|U3E1|P\d|Proc\s*\d*)$", RegexOptions.IgnoreCase))
                 socket = null;
+            var cpuName = CleanCpuName(Str(o, "Name"));
+            socket ??= HardwareDatabase.LookupSocket(cpuName);
 
             return new CpuInfo(
-                Name: CleanCpuName(Str(o, "Name")),
+                Name: cpuName,
                 Manufacturer: Str(o, "Manufacturer"),
                 Cores: Int(o, "NumberOfCores"),
                 Threads: Int(o, "NumberOfLogicalProcessors"),

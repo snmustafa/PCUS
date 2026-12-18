@@ -1,20 +1,16 @@
-## PCUS — PC Control Center v0.5.0 (first public release)
+## PCUS — PC Control Center v0.5.1
 
 **Download `PCUS.exe` below and run it.** Everything is inside a single exe; .NET does not need to be installed.
 Windows will ask for administrator permission (needed for CPU temperature, SMART and motherboard sensors).
 
-### What's inside
-- Live dashboard: CPU, GPU, RAM, storage and motherboard cards — click a card to open its detail page
-- Detail pages for processor, graphics card, memory, storage, motherboard, cooling & fans and system
-- 5-minute history charts, per-core values, every fan's RPM, SMART data, connected USB devices
-- System tray icon with CPU/GPU temperature & usage and RAM on hover
-- Starts with Windows, high-temperature notifications, adjustable limits and refresh rate
-- English / Türkçe
-- Lightweight: the interface is unloaded while PCUS sits in the tray
-- No telemetry, no network access
+### Fixes
+- **AMD processors:** CPU temperature no longer shows 0 °C. Unreadable values are now treated as missing, so PCUS installs the PawnIO sensor driver when needed and falls back to the motherboard's CPU sensor.
+- **Intel 12th–14th gen and Core Ultra (hybrid) processors:** CPU frequency, highest clock and per-core clock/temperature are now shown (P-Core / E-Core sensors).
+- **Memory:** channel mode (single / dual) is now detected for slot names like `DDR4-A1`.
+- **SATA SSDs:** health is read from the drive's "Life" value when available.
+- **Processor socket:** shown for common desktop CPUs (AM4, AM5, LGA1200, LGA1700, LGA1851) when the BIOS doesn't report it.
 
 ### Notes
 - The exe is not code-signed yet. If SmartScreen warns you, click **More info → Run anyway**.
 - On first launch PCUS silently installs the PawnIO sensor driver if needed.
 - Requires Windows 10/11 64-bit.
-

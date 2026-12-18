@@ -206,6 +206,17 @@ public sealed class HardwareMonitorService : IDisposable
             }
         }
 
+        // If the CPU itself reports no usable temperature (common on AMD systems), use the motherboard's
+        // CPU sensor (Super I/O chip) instead. Still real data, just measured by the motherboard.
+        if (cpu is not null && cpu.Temperature is null)
+        {
+            var boardCpu = board.Temperatures.FirstOrDefault(t => t.Name.Equals("CPU", StringComparison.OrdinalIgnoreCase) ||
+                                                                  t.Name.Equals("CPU Core", StringComparison.OrdinalIgnoreCase) ||
+                                                                  t.Name.Equals("CPU Socket", StringComparison.OrdinalIgnoreCase) ||
+                                                                  t.Name.StartsWith("CPU (", StringComparison.OrdinalIgnoreCase));
+            if (boardCpu is not null && IsPlausibleTemp(boardCpu.Value)) cpu = cpu with { Temperature = boardCpu.Value };
+        }
+
         // Discrete graphics cards first
         gpus.Sort((a, b) => a.IsIntegrated.CompareTo(b.IsIntegrated));
 
@@ -249,6 +260,19 @@ public sealed class HardwareMonitorService : IDisposable
         return null;
     }
 
+    /// <summary>The first temperature sensor among the given names with a plausible value (above 0 and below 125 °C).</summary>
+    private static double? FirstTemp(List<ISensor> sensors, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            var v = Val(sensors.FirstOrDefault(x => x.SensorType == SensorType.Temperature && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase)));
+            if (IsPlausibleTemp(v)) return v;
+        }
+        return null;
+    }
+
+    private static bool IsPlausibleTemp(double? v) => v is > 1 and < 125;
+
     private static double? FirstContaining(List<ISensor> sensors, SensorType type, string part)
         => sensors.Where(x => x.SensorType == type && x.Name.Contains(part, StringComparison.OrdinalIgnoreCase))
                   .Select(Val).FirstOrDefault(v => v is not null);
@@ -259,9 +283,12 @@ public sealed class HardwareMonitorService : IDisposable
     {
         var s = AllSensors(hw);
 
-        var temp = First(s, SensorType.Temperature,
-                       "Core (Tctl/Tdie)", "CPU Package", "Core (Tdie)", "Core (Tctl)", "Package", "Core Max", "Core Average")
-                   ?? s.Where(x => x.SensorType == SensorType.Temperature).Select(Val).FirstOrDefault(v => v is > 0 and < 125);
+        // A temperature of 0 means the sensor couldn't be read (e.g. AMD SMN access without the PawnIO driver),
+        // so only plausible values count. AMD Ryzen: "Core (Tctl/Tdie)", then CCD sensors; Intel: "CPU Package".
+        var temp = FirstTemp(s, "Core (Tctl/Tdie)", "Core (Tdie)", "Core (Tctl)", "CPU Package", "Package",
+                             "CCDs Max (Tdie)", "CCD1 (Tdie)", "Core Max", "Core Average", "CCDs Average (Tdie)")
+                   ?? s.Where(x => x.SensorType == SensorType.Temperature && !x.Name.Contains("Distance", StringComparison.OrdinalIgnoreCase))
+                       .Select(Val).FirstOrDefault(IsPlausibleTemp);
 
         var voltage = First(s, SensorType.Voltage, "Core (SVI2 TFN)", "Core (SVI3 TFN)", "CPU Core", "Core (VID)")
                       ?? FirstContaining(s, SensorType.Voltage, "Core");
@@ -362,7 +389,7 @@ public sealed class HardwareMonitorService : IDisposable
     {
         var s = AllSensors(hw);
 
-        double? health = First(s, SensorType.Level, "Remaining Life");
+        double? health = First(s, SensorType.Level, "Remaining Life", "Life", "Remaining life", "SSD Life Left");
         if (health is null && First(s, SensorType.Level, "Percentage Used") is double used)
             health = 100 - used; // NVMe: "Percentage Used" is the consumed part of the drive's life
         if (health is not null) health = Math.Clamp(health.Value, 0, 100);

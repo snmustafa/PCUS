@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
@@ -53,6 +53,31 @@ public static class HardwareDatabase
         var n = Normalize(name);
         foreach (var (pattern, arch) in CpuTable)
             if (pattern.IsMatch(n)) return arch;
+        return null;
+    }
+
+    // Desktop sockets, used when the BIOS doesn't report a meaningful socket name.
+    // Only desktop model patterns (laptop chips with H/U/HX/HS suffixes are soldered and never match).
+    private static readonly (Regex Pattern, string Socket)[] SocketTable =
+    {
+        (R(@"RYZEN [3579] 9\d{3}(X3D|X|F)?(?![A-Z])"), "AM5"),
+        (R(@"RYZEN [3579] 8[5-7]00(GT|G|F)?(?![A-Z])"), "AM5"),
+        (R(@"RYZEN [3579] 7[4-9][05]0(X3D|X|F)?(?![A-Z])"), "AM5"),
+        (R(@"RYZEN [3579] 5[1-9]\d0(X3D|XT|X|GT|G|F)?(?![A-Z])"), "AM4"),
+        (R(@"RYZEN [3579] 4[1-7]00(G|GE)?(?![A-Z])"), "AM4"),
+        (R(@"RYZEN [3579] [123]\d{3}(XT|X|GE|G|AF)?(?![A-Z])"), "AM4"),
+        (R(@"ULTRA [579] 2\d\d(KF|K|F|T)?(?![A-Z])"), "LGA1851"),
+        (R(@"I[3579]-1[234]\d{3}(KS|KF|K|F|T)?(?![A-Z])"), "LGA1700"),
+        (R(@"I[3579]-1[01]\d{3}(KF|K|F|T)?(?![A-Z])"), "LGA1200"),
+        (R(@"I[3579]-[89]\d{3}(KF|K|F|T)?(?![A-Z])"), "LGA1151"),
+    };
+
+    public static string? LookupSocket(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        var n = Normalize(name);
+        foreach (var (pattern, socket) in SocketTable)
+            if (pattern.IsMatch(n)) return socket;
         return null;
     }
 

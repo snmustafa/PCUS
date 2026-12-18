@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.RegularExpressions;
 using Pcus.Core;
@@ -167,7 +167,7 @@ public sealed class RamDetailViewModel : DetailViewModelBase
         foreach (var mod in modules)
         {
             var slot = mod.Slot ?? "";
-            var m = Regex.Match(slot, @"Channel\s*([A-H])|DIMM[_\s-]?([A-H])\d|^([A-H])\d$|Controller(\d).*?DIMM", RegexOptions.IgnoreCase);
+            var m = Regex.Match(slot, @"Channel\s*([A-H])|(?:DIMM|DDR\d?)[_\s-]?([A-H])\d|^([A-H])\d$|Controller(\d).*?DIMM", RegexOptions.IgnoreCase);
             if (!m.Success) return null;
             channels.Add((m.Groups[1].Value + m.Groups[2].Value + m.Groups[3].Value + m.Groups[4].Value).ToUpperInvariant());
         }

@@ -78,14 +78,12 @@ for /f "tokens=3 delims=<>" %%v in ('findstr /c:"<Version>" "src\PCUS\PCUS.cspro
 if "%VER%"=="" set "VER=0.0.0"
 echo  Version: v%VER%
 
-rem ---------- Build the exe if missing ----------
-if not exist "dist\PCUS.exe" (
-    echo  dist\PCUS.exe not found, building it first...
-    call build.bat --ci
-    if errorlevel 1 (
-        echo  ERROR: Build failed. See build.log.
-        goto fail
-    )
+rem ---------- Build a fresh exe from the current code ----------
+echo  Building PCUS.exe...
+call build.bat --ci
+if errorlevel 1 (
+    echo  ERROR: Build failed. See build.log.
+    goto fail
 )
 
 rem ---------- 3) Git repository and commit ----------
