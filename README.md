@@ -17,6 +17,10 @@
   <a href="#build-from-source">Build from source</a>
 </p>
 
+<p align="center">
+  <a href="https://buymeacoffee.com/snmustafa"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" /></a>
+</p>
+
 ---
 
 <p align="center">
@@ -44,7 +48,7 @@ PCUS (PC Control Center) is a free, open-source Windows app that monitors all of
 | **Storage** | Every drive side by side: health (SMART / NVMe), temperature, live read/write speed, power-on time, wear, errors, partitions and every SMART value the drive reports. |
 | **Motherboard** | Model, chipset, BIOS, socket, UEFI / Secure Boot / TPM / virtualization status, expansion slots, SATA/M.2 connectors, connected USB devices, temperature / fan / voltage sensors. |
 | **Cooling & Fans** | Motherboard, pump, GPU and USB-cooler fans with RPM, duty and history; all temperatures in one list; liquid-cooler detection. |
-| **System Info** | Windows version, uptime, a one-click copyable hardware summary, developer info. |
+| **System Info** | Windows version, uptime, a one-click copyable hardware summary, developer info and a Buy me a coffee link. |
 | **System tray** | Hover the tray icon to see CPU/GPU temperature and usage and RAM at a glance. |
 
 ## Screenshots
@@ -165,6 +169,12 @@ Found a bug or have an idea? Open an [issue](../../issues). Pull requests are we
 ## License
 
 PCUS is released under the [MIT License](LICENSE).
+
+## Support
+
+PCUS is free and open source. If it's useful to you, you can support its development:
+
+<a href="https://buymeacoffee.com/snmustafa"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" /></a>
 
 ## Author
 

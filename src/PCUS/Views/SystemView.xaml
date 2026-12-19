@@ -97,6 +97,32 @@
                 </Grid>
             </Border>
 
+            <!-- ═══ Buy me a coffee ═══ -->
+            <Border Style="{StaticResource Section}" Padding="28,24" DataContext="{Binding Info}" BorderBrush="#33FFDD00">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="56" Height="56" CornerRadius="16" Background="#1FFFDD00" VerticalAlignment="Center">
+                        <c:IconView Width="28" Height="28" IconKey="Icon.Coffee" Stroke="#FFDD00" StrokeThickness="1.8" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{c:T coffee_title}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource Font.Display}" />
+                        <TextBlock Text="{c:T coffee_text}" FontSize="14" Margin="0,6,0,0" TextWrapping="Wrap" LineHeight="22" Foreground="{DynamicResource Brush.TextDim}" />
+                        <TextBlock Text="{Binding CoffeeText}" FontSize="13" Margin="0,8,0,0" Foreground="#FFDD00" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource Primary}" Background="#FFDD00" Margin="24,0,0,0" MinWidth="190" Padding="18,11"
+                            VerticalAlignment="Center" Command="{Binding OpenCoffeeCommand}" ToolTip="https://buymeacoffee.com/snmustafa">
+                        <StackPanel Orientation="Horizontal">
+                            <c:IconView Width="18" Height="18" IconKey="Icon.Coffee" Stroke="#000000" StrokeThickness="2" />
+                            <TextBlock Text="{c:T coffee_button}" Margin="9,0,0,0" VerticalAlignment="Center" FontSize="14" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
             <!-- ═══ Let's build a project ═══ -->
             <Border Style="{StaticResource Section}" Padding="28,24" DataContext="{Binding Info}">
                 <Grid>

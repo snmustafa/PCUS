@@ -235,6 +235,7 @@ public sealed class InfoViewModel : ObservableObject
     public const string Email = "mustafagehan01@gmail.com";
     public const string GitHub = "https://github.com/snmustafa";
     public const string Instagram = "https://instagram.com/snmustafa01";
+    public const string BuyMeACoffee = "https://buymeacoffee.com/snmustafa";
 
     private readonly AppActions _actions;
     private bool _copied;
@@ -245,6 +246,7 @@ public sealed class InfoViewModel : ObservableObject
         _actions = actions;
         OpenGitHubCommand = new RelayCommand(_ => Shell.OpenUrl(GitHub));
         OpenInstagramCommand = new RelayCommand(_ => Shell.OpenUrl(Instagram));
+        OpenCoffeeCommand = new RelayCommand(_ => Shell.OpenUrl(BuyMeACoffee));
         SendMailCommand = new RelayCommand(_ => Shell.OpenUrl("mailto:" + Email + "?subject=" + Uri.EscapeDataString(Loc.T("mail_subject"))));
         CopyEmailCommand = new RelayCommand(_ => CopyEmail());
         Loc.Changed += () => OnPropertyChanged(nameof(VersionText));
@@ -253,10 +255,12 @@ public sealed class InfoViewModel : ObservableObject
     public string EmailText => Email;
     public string GitHubText => "github.com/snmustafa";
     public string InstagramText => "@snmustafa01";
+    public string CoffeeText => "buymeacoffee.com/snmustafa";
     public string VersionText => Loc.F("set_version", AppInfo.Version);
 
     public RelayCommand OpenGitHubCommand { get; }
     public RelayCommand OpenInstagramCommand { get; }
+    public RelayCommand OpenCoffeeCommand { get; }
     public RelayCommand SendMailCommand { get; }
     public RelayCommand CopyEmailCommand { get; }
 

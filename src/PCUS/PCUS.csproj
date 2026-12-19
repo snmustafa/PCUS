@@ -28,7 +28,7 @@
     <!-- Lightweight: no background GC thread, less memory allocated -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <ServerGarbageCollection>false</ServerGarbageCollection>
-    <Version>0.5.1</Version>
+    <Version>0.5.2</Version>
   </PropertyGroup>
 
   <!-- WinForms implicit usings clash with WPF types (Application, Button, MessageBox...). Removed. -->
