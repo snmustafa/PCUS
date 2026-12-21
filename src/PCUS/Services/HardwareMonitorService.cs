@@ -19,6 +19,8 @@ public sealed class HardwareMonitorService : IDisposable
     private readonly HashSet<string> _failingHardware = new();
     private IReadOnlyList<string>? _usbDevices;
     private int _collectCount;
+    private readonly CpuTemperatureSources _tempSources = new();
+    private readonly SystemCpuLoad _systemLoad = new();
 
     /// <summary>Raised (once) when WMI static info is ready. Called from a background thread.</summary>
     public event Action<StaticSystemInfo>? StaticInfoReady;
@@ -156,6 +158,8 @@ public sealed class HardwareMonitorService : IDisposable
         try { _computer?.Close(); } catch (Exception ex) { Log.Warn("Error while closing sensors: " + ex.Message); }
         _computer = null;
         _failingHardware.Clear();
+        _throttled.Clear();
+        _lastFullRead.Clear();
     }
 
     // ── Collection ──────────────────────────────────────────────────────────
@@ -175,6 +179,15 @@ public sealed class HardwareMonitorService : IDisposable
                 // One device failing to read must not affect the others
                 try
                 {
+                    // Some devices are read less often on purpose (see ShouldThrottle); their last reading is reused
+                    string id = hw.Identifier.ToString();
+                    if (ShouldThrottle(hw, id) && _throttled.TryGetValue(id, out var cached))
+                    {
+                        if (cached is GpuSensors cg) gpus.Add(cg);
+                        else if (cached is StorageSensors cs) storage.Add(cs);
+                        continue;
+                    }
+
                     Update(hw);
                     switch (hw.HardwareType)
                     {
@@ -184,10 +197,14 @@ public sealed class HardwareMonitorService : IDisposable
                         case HardwareType.GpuNvidia:
                         case HardwareType.GpuAmd:
                         case HardwareType.GpuIntel:
-                            gpus.Add(ParseGpu(hw));
+                            var g = ParseGpu(hw);
+                            gpus.Add(g);
+                            Remember(id, g);
                             break;
                         case HardwareType.Storage:
-                            storage.Add(ParseStorage(hw));
+                            var st = ParseStorage(hw);
+                            storage.Add(st);
+                            Remember(id, st);
                             break;
                         case HardwareType.Motherboard:
                             board = ParseBoard(hw);
@@ -206,16 +223,7 @@ public sealed class HardwareMonitorService : IDisposable
             }
         }
 
-        // If the CPU itself reports no usable temperature (common on AMD systems), use the motherboard's
-        // CPU sensor (Super I/O chip) instead. Still real data, just measured by the motherboard.
-        if (cpu is not null && cpu.Temperature is null)
-        {
-            var boardCpu = board.Temperatures.FirstOrDefault(t => t.Name.Equals("CPU", StringComparison.OrdinalIgnoreCase) ||
-                                                                  t.Name.Equals("CPU Core", StringComparison.OrdinalIgnoreCase) ||
-                                                                  t.Name.Equals("CPU Socket", StringComparison.OrdinalIgnoreCase) ||
-                                                                  t.Name.StartsWith("CPU (", StringComparison.OrdinalIgnoreCase));
-            if (boardCpu is not null && IsPlausibleTemp(boardCpu.Value)) cpu = cpu with { Temperature = boardCpu.Value };
-        }
+        cpu = CompleteCpu(cpu, board);
 
         // Discrete graphics cards first
         gpus.Sort((a, b) => a.IsIntegrated.CompareTo(b.IsIntegrated));
@@ -228,6 +236,82 @@ public sealed class HardwareMonitorService : IDisposable
         }
 
         return new SensorSnapshot(DateTime.Now, cpu, gpus, ReadMemory(), storage, board, coolers, _computer is not null, _usbDevices);
+    }
+
+    /// <summary>
+    /// Fills in what the processor sensor couldn't provide, from other real sources:
+    /// temperature from the motherboard chip or a backup source (HWiNFO / AIDA64 / Core Temp / LHM WMI / ACPI),
+    /// total load from Windows (GetSystemTimes) if the sensor driver couldn't be opened at all.
+    /// </summary>
+    private CpuSensors? CompleteCpu(CpuSensors? cpu, BoardSensors board)
+    {
+        double? load = cpu?.Load ?? _systemLoad.Read();
+        if (cpu is not null && cpu.Temperature is not null) return cpu.Load is null ? cpu with { Load = load } : cpu;
+
+        double? temp = null;
+        string? source = null;
+
+        // Motherboard Super I/O "CPU" input (thermal diode/socket sensor measured by the board)
+        var boardCpu = board.Temperatures.FirstOrDefault(t => t.Name.Equals("CPU", StringComparison.OrdinalIgnoreCase) ||
+                                                              t.Name.Equals("CPU Core", StringComparison.OrdinalIgnoreCase) ||
+                                                              t.Name.Equals("CPU Socket", StringComparison.OrdinalIgnoreCase) ||
+                                                              t.Name.StartsWith("CPU (", StringComparison.OrdinalIgnoreCase) ||
+                                                              t.Name.Equals("CPUTIN", StringComparison.OrdinalIgnoreCase));
+        if (boardCpu is not null && IsPlausibleTemp(boardCpu.Value)) { temp = boardCpu.Value; source = "board"; }
+        else if (_tempSources.TryRead(out var v, out var key)) { temp = v; source = _tempSources.Describe(key); }
+
+        if (cpu is null)
+        {
+            if (temp is null && load is null) return null;
+            return new CpuSensors("CPU", load, temp, null, null, null, null,
+                Array.Empty<NamedValue>(), Array.Empty<NamedValue>(), Array.Empty<CpuCore>(), source);
+        }
+        return cpu with { Temperature = temp, TemperatureSource = source, Load = load };
+    }
+
+    // ── Polling that would otherwise cost power or wear ─────────────────────
+
+    private readonly Dictionary<string, object> _throttled = new();
+    private readonly Dictionary<string, DateTime> _lastFullRead = new();
+    private HashSet<string>? _hddModels;
+    private DateTime _powerChecked = DateTime.MinValue;
+    private bool _onBattery;
+
+    private void Remember(string id, object reading)
+    {
+        _throttled[id] = reading;
+        _lastFullRead[id] = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// • Hard disks (HDD): SMART queries every second keep the platters from spinning down and can cause
+    ///   head-parking clicks on some models (reported for HWiNFO/AIDA64 too). HDDs are read once a minute.
+    /// • Laptops on battery: querying a sleeping discrete NVIDIA/AMD GPU wakes it up (Optimus/Hybrid graphics) and
+    ///   drains the battery. On battery the discrete GPU is read every 15 seconds instead of every refresh.
+    /// </summary>
+    private bool ShouldThrottle(IHardware hw, string id)
+    {
+        if (!_lastFullRead.TryGetValue(id, out var last)) return false;
+        var age = DateTime.UtcNow - last;
+
+        if (hw.HardwareType == HardwareType.Storage)
+        {
+            _hddModels ??= StaticInfo?.Disks.Where(d => d.Media == DiskMedia.Hdd && d.Model is not null)
+                                            .Select(d => d.Model!.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return _hddModels is not null && _hddModels.Contains(hw.Name.Trim()) && age < TimeSpan.FromMinutes(1);
+        }
+
+        if (hw.HardwareType is HardwareType.GpuNvidia or HardwareType.GpuAmd)
+        {
+            if (DateTime.UtcNow - _powerChecked > TimeSpan.FromSeconds(10))
+            {
+                _powerChecked = DateTime.UtcNow;
+                _onBattery = PowerInfo.OnBattery();
+            }
+            bool discrete = _throttled.TryGetValue(id, out var r) && r is GpuSensors { IsIntegrated: false };
+            return _onBattery && discrete && age < TimeSpan.FromSeconds(15);
+        }
+        return false;
     }
 
     private static void Update(IHardware hw)
@@ -339,7 +423,8 @@ public sealed class HardwareMonitorService : IDisposable
             CoreVoltage: voltage,
             CoreLoads: coreLoads,
             CoreTemps: coreTemps,
-            Cores: coreList);
+            Cores: coreList,
+            TemperatureSource: temp is null ? null : "cpu");
     }
 
     private static readonly Regex CoreIndex = new(@"^(?:CPU )?(?:([PE])-)?Core #(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -369,8 +454,9 @@ public sealed class HardwareMonitorService : IDisposable
             Name: hw.Name,
             Vendor: vendor,
             IsIntegrated: integrated,
-            Temperature: First(s, SensorType.Temperature, "GPU Core", "GPU Temperature", "GPU VR SoC"),
-            HotSpot: First(s, SensorType.Temperature, "GPU Hot Spot", "GPU Hotspot"),
+            // A sleeping laptop GPU (or an idle card with zero-RPM firmware quirks) can report 0 °C: treated as no data
+            Temperature: FirstTemp(s, "GPU Core", "GPU Temperature", "GPU Edge", "GPU GFX"),
+            HotSpot: FirstTemp(s, "GPU Hot Spot", "GPU Hotspot"),
             Load: First(s, SensorType.Load, "GPU Core", "D3D 3D", "GPU"),
             CoreClockMhz: First(s, SensorType.Clock, "GPU Core"),
             MemoryClockMhz: First(s, SensorType.Clock, "GPU Memory"),
@@ -462,6 +548,24 @@ public sealed class HardwareMonitorService : IDisposable
     }
 
     // ── Memory (Windows API) ────────────────────────────────────────────────
+
+    private static class PowerInfo
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SystemPowerStatus
+        {
+            public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag;
+            public int BatteryLifeTime, BatteryFullLifeTime;
+        }
+
+        [DllImport("kernel32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetSystemPowerStatus(out SystemPowerStatus status);
+
+        /// <summary>True only on a battery-powered device that is currently unplugged.</summary>
+        public static bool OnBattery()
+            => GetSystemPowerStatus(out var s) && s.ACLineStatus == 0 && s.BatteryFlag != 128 && s.BatteryFlag != 255;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct MemoryStatusEx

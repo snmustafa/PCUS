@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-21",
+  "_comment": "Latest official driver versions used by PCUS (Drivers page). NVIDIA is looked up live; this entry is only a fallback. Edit and push to update every PCUS installation without a new release.",
+  "nvidia": {
+    "version": null,
+    "url": "https://www.nvidia.com/en-us/drivers/"
+  },
+  "amd_gpu": {
+    "version": "26.12.1",
+    "date": "2026-12-16",
+    "url": "https://www.amd.com/en/support/download/drivers.html"
+  },
+  "amd_gpu_legacy": {
+    "version": "26.12.1",
+    "date": "2026-12-02",
+    "url": "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-12-1-POLARIS-VEGA.html"
+  },
+  "amd_chipset": {
+    "version": "8.11.26.148",
+    "date": "2026-12-03",
+    "url": "https://www.amd.com/en/support/download/drivers.html"
+  },
+  "intel_arc": {
+    "version": "32.0.101.9261",
+    "date": "2026-12-11",
+    "url": "https://www.intel.com/content/www/us/en/download/785597/intel-arc-graphics-windows.html"
+  },
+  "intel_xe": {
+    "version": "32.0.101.7092",
+    "date": "2026-09-25",
+    "url": "https://www.intel.com/content/www/us/en/download/864990/intel-11th-14th-gen-processor-graphics.html"
+  },
+  "intel_legacy": {
+    "version": "31.0.101.2145",
+    "date": "2026-09-22",
+    "url": "https://www.intel.com/content/www/us/en/download/776137/intel-7th-10th-gen-processor-graphics-windows.html"
+  },
+  "intel_chipset": {
+    "version": "10.1.20658.8883",
+    "date": "2026-08-27",
+    "url": "https://www.intel.com/content/www/us/en/download/19347/chipset-inf-utility.html"
+  },
+  "intel_me": {
+    "version": "2618.9.30.0",
+    "date": "2026-06-17",
+    "url": "https://www.intel.com/content/www/us/en/download/682431/intel-management-engine-drivers-for-windows-10-and-windows-11.html"
+  }
+}

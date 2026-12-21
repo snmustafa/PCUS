@@ -45,7 +45,9 @@ public sealed class MainViewModel : ObservableObject
         IsAdmin = isAdmin;
         Dashboard = new DashboardViewModel(service, ui);
         Settings = new SettingsViewModel(actions);
+        Settings.Account = new AccountViewModel(new AccountService(), actions.SettingsRestored, ui);
         Info = new InfoViewModel(actions);
+        Drivers = new DriversViewModel();
         service.SensorError += msg => ui.Post(_ => SensorError = msg, null);
         service.SnapshotReady += snapshot => CheckSensorAccess(snapshot, ui);
 
@@ -58,6 +60,8 @@ public sealed class MainViewModel : ObservableObject
             new("nav_storage", "Icon.Disk", new StorageDetailViewModel(service, ui)),
             new("nav_board", "Icon.Board", new BoardDetailViewModel(service, ui)),
             new("nav_cooling", "Icon.Fan", new CoolingViewModel(service, ui)),
+            // Drivers: graphics card and processor/chipset drivers only
+            new("nav_drivers", "Icon.Driver", Drivers),
             // System page: operating system + About + Let's build a project
             new("nav_system", "Icon.Info", new SystemViewModel(service, ui, actions, Info)),
         };
@@ -81,6 +85,7 @@ public sealed class MainViewModel : ObservableObject
     public DashboardViewModel Dashboard { get; }
     public SettingsViewModel Settings { get; }
     public InfoViewModel Info { get; }
+    public DriversViewModel Drivers { get; }
     public ObservableCollection<NavItemViewModel> NavItems { get; }
     public ObservableCollection<NavItemViewModel> BottomItems { get; }
     public RelayCommand NavigateCommand { get; }
@@ -155,5 +160,6 @@ public sealed class MainViewModel : ObservableObject
     {
         foreach (var n in NavItems.Concat(BottomItems)) n.IsSelected = n == item;
         CurrentPage = item.Page;
+        if (item.Page is DriversViewModel drivers) drivers.EnsureChecked();
     }
 }

@@ -1,16 +1,24 @@
-## PCUS — PC Control Center v0.5.2
+## PCUS — PC Control Center v0.6.0
 
 **Download `PCUS.exe` below and run it.** Everything is inside a single exe; .NET does not need to be installed.
 Windows will ask for administrator permission (needed for CPU temperature, SMART and motherboard sensors).
 
 ### New
-- **Support PCUS:** a "Buy me a coffee" section on the System page. If PCUS is useful to you, you can support its development at [buymeacoffee.com/snmustafa](https://buymeacoffee.com/snmustafa).
+- **Drivers page:** checks only graphics card and processor/chipset drivers (NVIDIA, AMD, Intel). Shows the installed version, the latest version, whether it is up to date, outdated or missing, and the official download link.
+- **Live usage overlay:** an optional tiny, semi-transparent, always-on-top line in a screen corner, e.g. `CPU 55°C · 5%  |  GPU 48°C · 12%  |  RAM 42%`. Mouse clicks pass through it. Choose the values, corner, opacity and size in Settings, or toggle it from the tray menu.
+- **Sign in with Google or GitHub** to back up and restore your settings (Google Drive app folder or a secret GitHub Gist), with optional automatic backup.
 
-### Included from v0.5.1
-- AMD processors: CPU temperature no longer shows 0 °C.
-- Intel 12th–14th gen and Core Ultra: CPU frequency and per-core clock/temperature are shown.
-- Memory channel mode, SATA SSD health and processor socket detection improvements.
+### CPU temperature
+- PCUS now checks whether the PawnIO sensor driver is really working (installed, service running, device reachable) instead of only checking that it is installed, and repairs it automatically.
+- If the CPU's own sensor still can't be read, PCUS falls back to the motherboard's CPU sensor, then to HWiNFO, AIDA64, Core Temp or LibreHardwareMonitor if one of them is running, then to the ACPI thermal zone. The Processor page shows which source is used.
+- Clear messages when Windows *Memory integrity* or another program blocks the driver.
+
+### Fixes and performance
+- GPU temperatures of 0 °C or impossible values are ignored.
+- Hard drives (HDD) are queried once a minute so they are not kept awake; a laptop's discrete GPU is polled less often on battery.
+- CPU usage has a Windows fallback if the sensor library can't read it.
 
 ### Notes
 - The exe is not code-signed yet. If SmartScreen warns you, click **More info → Run anyway**.
 - Requires Windows 10/11 64-bit.
+- The overlay is not drawn over games running in *exclusive* fullscreen; use borderless/windowed fullscreen.

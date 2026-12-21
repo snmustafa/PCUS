@@ -18,11 +18,13 @@ public sealed class TrayService : IDisposable
     private readonly Forms.ContextMenuStrip _menu;
     private readonly Forms.ToolStripMenuItem _open;
     private readonly Forms.ToolStripMenuItem _autoStart;
+    private readonly Forms.ToolStripMenuItem _overlay;
     private readonly Forms.ToolStripMenuItem _exit;
 
     public event Action? OpenRequested;
     public event Action? ExitRequested;
     public event Action<bool>? AutoStartToggled;
+    public event Action<bool>? OverlayToggled;
 
     public TrayService(Drawing.Icon icon)
     {
@@ -33,12 +35,19 @@ public sealed class TrayService : IDisposable
         _autoStart = new Forms.ToolStripMenuItem();
         _autoStart.Click += (_, _) => AutoStartToggled?.Invoke(!_autoStart.Checked);
 
+        _overlay = new Forms.ToolStripMenuItem();
+        _overlay.Click += (_, _) => OverlayToggled?.Invoke(!_overlay.Checked);
+
         _exit = new Forms.ToolStripMenuItem();
         _exit.Click += (_, _) => ExitRequested?.Invoke();
 
         _menu = new Forms.ContextMenuStrip { ShowImageMargin = false };
-        _menu.Items.AddRange(new Forms.ToolStripItem[] { _open, new Forms.ToolStripSeparator(), _autoStart, new Forms.ToolStripSeparator(), _exit });
-        _menu.Opening += (_, _) => _autoStart.Checked = AppSettings.Current.StartWithWindows;
+        _menu.Items.AddRange(new Forms.ToolStripItem[] { _open, new Forms.ToolStripSeparator(), _overlay, _autoStart, new Forms.ToolStripSeparator(), _exit });
+        _menu.Opening += (_, _) =>
+        {
+            _autoStart.Checked = AppSettings.Current.StartWithWindows;
+            _overlay.Checked = AppSettings.Current.OverlayEnabled;
+        };
 
         _icon = new Forms.NotifyIcon
         {
@@ -57,6 +66,7 @@ public sealed class TrayService : IDisposable
     {
         _open.Text = Loc.T("tray_open");
         _autoStart.Text = Loc.T("set_autostart");
+        _overlay.Text = Loc.T("ov_title");
         _exit.Text = Loc.T("tray_exit");
     }
 

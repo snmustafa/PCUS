@@ -151,10 +151,257 @@
                             </Grid>
                         </StackPanel>
                     </Border>
+
+                    <!-- Live usage overlay -->
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <TextBlock Text="{c:T ov_title}" Style="{StaticResource Text.SectionTitle}" />
+                            <Grid Style="{StaticResource RowGrid}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource RowIcon}">
+                                    <c:IconView Width="18" Height="18" IconKey="Icon.Overlay" Stroke="{DynamicResource Brush.TextDim}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{c:T ov_enable}" Style="{StaticResource Text.RowTitle}" />
+                                    <TextBlock Text="{c:T ov_desc}" Style="{StaticResource Text.RowDesc}" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="2" Style="{StaticResource Switch}" Margin="12,0,0,0" IsChecked="{Binding OverlayEnabled}" />
+                            </Grid>
+
+                            <StackPanel Margin="50,4,0,0" Visibility="{Binding OverlayEnabled, Converter={StaticResource BoolVis}}">
+                                <!-- Preview: looks like the real overlay -->
+                                <Border Background="#262626" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                                    <Border HorizontalAlignment="Right" CornerRadius="4" Padding="8,3,8,4" Background="#8C000000"
+                                            Visibility="{Binding OverlayPreview, Converter={StaticResource EmptyCollapsed}}">
+                                        <TextBlock Text="{Binding OverlayPreview}" FontFamily="Segoe UI" FontSize="12" Foreground="#FAFFFFFF" />
+                                    </Border>
+                                </Border>
+
+                                <TextBlock Text="{c:T ov_items}" Style="{StaticResource Text.Label}" Margin="0,0,0,4" />
+                                <Grid Margin="0,5">
+                                            <TextBlock Text="{c:T ov_cpu_temp}" FontSize="13" VerticalAlignment="Center" />
+                                            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding OverlayCpuTemp}" />
+                                        </Grid>
+                                <Grid Margin="0,5">
+                                            <TextBlock Text="{c:T ov_cpu_load}" FontSize="13" VerticalAlignment="Center" />
+                                            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding OverlayCpuLoad}" />
+                                        </Grid>
+                                <Grid Margin="0,5">
+                                            <TextBlock Text="{c:T ov_gpu_temp}" FontSize="13" VerticalAlignment="Center" />
+                                            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding OverlayGpuTemp}" />
+                                        </Grid>
+                                <Grid Margin="0,5">
+                                            <TextBlock Text="{c:T ov_gpu_load}" FontSize="13" VerticalAlignment="Center" />
+                                            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding OverlayGpuLoad}" />
+                                        </Grid>
+                                <Grid Margin="0,5">
+                                            <TextBlock Text="{c:T ov_ram}" FontSize="13" VerticalAlignment="Center" />
+                                            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding OverlayRam}" />
+                                        </Grid>
+
+                                <TextBlock Text="{c:T ov_position}" Style="{StaticResource Text.Label}" Margin="0,14,0,8" />
+                                <ItemsControl ItemsSource="{Binding OverlayPositions}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource Segment}" Content="{Binding Label}" Tag="{Binding IsSelected}" Margin="0,0,6,6"
+                                                            Command="{Binding DataContext.SetOverlayPositionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding Value}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                <TextBlock Text="{c:T ov_opacity}" Style="{StaticResource Text.Label}" Margin="0,8,0,8" />
+                                <ItemsControl ItemsSource="{Binding OverlayOpacities}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource Segment}" Content="{Binding Label}" Tag="{Binding IsSelected}" Margin="0,0,6,6"
+                                                            Command="{Binding DataContext.SetOverlayOpacityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding Value}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                <TextBlock Text="{c:T ov_size}" Style="{StaticResource Text.Label}" Margin="0,8,0,8" />
+                                <ItemsControl ItemsSource="{Binding OverlaySizes}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource Segment}" Content="{Binding Label}" Tag="{Binding IsSelected}" Margin="0,0,6,6"
+                                                            Command="{Binding DataContext.SetOverlaySizeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding Value}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                <TextBlock Text="{c:T ov_note}" Style="{StaticResource Text.RowDesc}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- ═══ Right column ═══ -->
                 <StackPanel Grid.Column="1">
+                    <!-- Account: sign in with Google / GitHub, settings backup -->
+                    <Border Style="{StaticResource Section}" DataContext="{Binding Account}">
+                        <StackPanel>
+                            <TextBlock Text="{c:T acc_title}" Style="{StaticResource Text.SectionTitle}" />
+
+                            <!-- Sign-in isn't configured in this build -->
+                            <StackPanel Visibility="{Binding NotConfigured, Converter={StaticResource BoolVis}}">
+                                <TextBlock Text="{c:T acc_not_configured}" Style="{StaticResource Text.RowDesc}" />
+                                <Button Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="12,7" Command="{Binding OpenSetupCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:IconView Width="14" Height="14" IconKey="Icon.External" Stroke="{DynamicResource Brush.Text}" />
+                                        <TextBlock Text="{c:T acc_setup_guide}" Margin="7,0,0,0" FontSize="12.5" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Signed out -->
+                            <StackPanel>
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding IsSignedOut}" Value="True" />
+                                                    <Condition Binding="{Binding NotConfigured}" Value="False" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{c:T acc_desc}" Style="{StaticResource Text.RowDesc}" />
+                                <WrapPanel Margin="0,14,0,0">
+                                    <Button Style="{StaticResource Primary}" Margin="0,0,10,8" Padding="16,9" Command="{Binding GoogleCommand}"
+                                            Visibility="{Binding GoogleAvailable, Converter={StaticResource BoolVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Viewbox Width="16" Height="16">
+                                                <Canvas Width="48" Height="48">
+                                                    <Path Data="{StaticResource Logo.Google0}" Fill="#EA4335" />
+                                                    <Path Data="{StaticResource Logo.Google1}" Fill="#4285F4" />
+                                                    <Path Data="{StaticResource Logo.Google2}" Fill="#FBBC05" />
+                                                    <Path Data="{StaticResource Logo.Google3}" Fill="#34A853" />
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="{c:T acc_google}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource Ghost}" Margin="0,0,10,8" Padding="16,9" Command="{Binding GitHubCommand}"
+                                            Visibility="{Binding GitHubAvailable, Converter={StaticResource BoolVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource Logo.GitHub}" Fill="{DynamicResource Brush.Text}" Width="16" Height="16" Stretch="Uniform" />
+                                            <TextBlock Text="{c:T acc_github}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Waiting for GitHub: enter the code on github.com -->
+                            <StackPanel Visibility="{Binding IsWaitingGitHub, Converter={StaticResource BoolVis}}">
+                                <TextBlock Text="{c:T acc_gh_enter_code}" Style="{StaticResource Text.RowDesc}" />
+                                <Border Background="{DynamicResource Brush.CardInner}" CornerRadius="12" Padding="16,12" Margin="0,12,0,0" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding UserCode}" FontFamily="Consolas, Cascadia Mono" FontSize="28" FontWeight="Bold" />
+                                </Border>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Style="{StaticResource Ghost}" Margin="0,0,8,0" Padding="12,7" Command="{Binding CopyCodeCommand}">
+                                        <Grid>
+                                            <TextBlock Text="{c:T acc_copy_code}" FontSize="12.5" Visibility="{Binding CodeCopied, Converter={StaticResource BoolVis}, ConverterParameter=Invert}" />
+                                            <TextBlock Text="{c:T proj_copied}" FontSize="12.5" Foreground="{StaticResource Brush.Ok}" Visibility="{Binding CodeCopied, Converter={StaticResource BoolVis}}" />
+                                        </Grid>
+                                    </Button>
+                                    <Button Style="{StaticResource Ghost}" Margin="0,0,8,0" Padding="12,7" Content="{c:T acc_open_page}" Command="{Binding OpenDeviceUrlCommand}" />
+                                    <Button Style="{StaticResource Ghost}" Padding="12,7" Content="{c:T acc_cancel}" Command="{Binding CancelCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Waiting for Google: continue in the browser -->
+                            <StackPanel Visibility="{Binding IsWaitingGoogle, Converter={StaticResource BoolVis}}">
+                                <TextBlock Text="{c:T acc_google_wait}" Style="{StaticResource Text.RowDesc}" />
+                                <Button Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="12,7" Content="{c:T acc_cancel}" Command="{Binding CancelCommand}" />
+                            </StackPanel>
+
+                            <!-- Signed in -->
+                            <StackPanel Visibility="{Binding IsSignedIn, Converter={StaticResource BoolVis}}">
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="46" Height="46" VerticalAlignment="Center">
+                                        <Ellipse Fill="{DynamicResource Brush.CardInner}" />
+                                        <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Ellipse>
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding AvatarUrl, TargetNullValue={x:Null}, FallbackValue={x:Null}}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.RowDesc}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding ProviderText}" Style="{StaticResource Text.RowDesc}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Style="{StaticResource RowGrid}" Margin="0,16,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource RowIcon}">
+                                        <c:IconView Width="18" Height="18" IconKey="Icon.Cloud" Stroke="{DynamicResource Brush.TextDim}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{c:T acc_auto_backup}" Style="{StaticResource Text.RowTitle}" />
+                                        <TextBlock Text="{Binding BackupPlaceText}" Style="{StaticResource Text.RowDesc}" />
+                                        <TextBlock Text="{Binding LastBackupText}" Style="{StaticResource Text.RowDesc}" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="2" Style="{StaticResource Switch}" Margin="12,0,0,0" IsChecked="{Binding AutoBackup}" />
+                                </Grid>
+
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Ghost}" Margin="0,0,8,8" Padding="12,7" Content="{c:T acc_backup_now}" Command="{Binding BackupCommand}" />
+                                    <Button Style="{StaticResource Ghost}" Margin="0,0,8,8" Padding="12,7" Content="{c:T acc_restore}" Command="{Binding RestoreCommand}" />
+                                    <Button Style="{StaticResource Ghost}" Margin="0,0,8,8" Padding="12,7" Content="{c:T acc_sign_out}" Command="{Binding SignOutCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Result / error message -->
+                            <TextBlock Text="{Binding Message}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Visibility="{Binding HasMessage, Converter={StaticResource BoolVis}}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource Brush.Ok}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Brush.Hot}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
                     <Border Style="{StaticResource Section}">
                         <StackPanel>
                             <TextBlock Text="{c:T set_limits}" Style="{StaticResource Text.SectionTitle}" />

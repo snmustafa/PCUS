@@ -9,3 +9,6 @@ build.log
 # Downloaded during build (embedded into PCUS.exe, not stored in the repo)
 src/PCUS/Assets/PawnIO_setup.exe
 publish.log
+
+# Sign-in client ids (embedded into PCUS.exe at build time, never committed)
+src/PCUS/oauth.json

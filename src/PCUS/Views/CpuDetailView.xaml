@@ -47,6 +47,8 @@
                         <TextBlock Style="{StaticResource Text.Small}">
                             <Run Text="{c:T max_label}" /><Run Text="{Binding MaxTempText, Mode=OneWay}" FontWeight="SemiBold" />
                         </TextBlock>
+                        <TextBlock Text="{Binding TempSourceText}" Style="{StaticResource Text.Small}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{c:T tsrc_tip}" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Tile}">

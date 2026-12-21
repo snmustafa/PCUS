@@ -102,6 +102,7 @@ public sealed class CpuDetailViewModel : DetailViewModelBase
     private string _maxClockText = Fmt.None;
     private string _powerText = Fmt.None;
     private string _voltageText = Fmt.None;
+    private string _tempSourceText = "";
     private double[] _loadHistory = Array.Empty<double>();
     private double[] _tempHistory = Array.Empty<double>();
     private double? _maxTemp;
@@ -128,6 +129,8 @@ public sealed class CpuDetailViewModel : DetailViewModelBase
     public string MaxClockText { get => _maxClockText; private set => Set(ref _maxClockText, value); }
     public string PowerText { get => _powerText; private set => Set(ref _powerText, value); }
     public string VoltageText { get => _voltageText; private set => Set(ref _voltageText, value); }
+    /// <summary>Where the temperature comes from (shown under the value, e.g. "Source: motherboard sensor").</summary>
+    public string TempSourceText { get => _tempSourceText; private set => Set(ref _tempSourceText, value); }
     public double[] LoadHistory { get => _loadHistory; private set => Set(ref _loadHistory, value); }
     public double[] TempHistory { get => _tempHistory; private set => Set(ref _tempHistory, value); }
     public int Capacity => HistoryCapacity;
@@ -184,6 +187,7 @@ public sealed class CpuDetailViewModel : DetailViewModelBase
         LoadText = Fmt.Number(s.Load);
         TempText = s.Temperature is null ? Fmt.NoData : Fmt.Temp(s.Temperature);
         TempLevel = Levels.FromTemp(s.Temperature, st.CpuTempWarn, st.CpuTempHot);
+        TempSourceText = s.TemperatureSource is null ? Loc.T("tsrc_none") : Loc.F("tsrc_fmt", Loc.T("tsrc_" + s.TemperatureSource));
         if (s.Temperature is double t && (_maxTemp is null || t > _maxTemp)) _maxTemp = t;
         MaxTempText = _maxTemp is null ? Fmt.None : Fmt.Temp(_maxTemp);
         ClockText = s.ClockMhz is null ? Fmt.NoData : Fmt.Ghz(s.ClockMhz);

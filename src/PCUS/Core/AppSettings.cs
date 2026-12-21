@@ -35,6 +35,26 @@ public sealed class AppSettings
     public bool TrayHintShown { get; set; }
     /// <summary>Has the automatic PawnIO driver install been attempted? (Prevents an endless install loop.)</summary>
     public bool PawnIoInstallAttempted { get; set; }
+    /// <summary>Automatic PawnIO repairs attempted (at most 3, then once a day). Reset after a successful repair.</summary>
+    public int PawnIoRepairAttempts { get; set; }
+    public DateTime? PawnIoLastRepairUtc { get; set; }
+
+    // ── Live usage overlay (top-right indicator) ──
+    public bool OverlayEnabled { get; set; }
+    public bool OverlayCpuTemp { get; set; } = true;
+    public bool OverlayCpuLoad { get; set; } = true;
+    public bool OverlayGpuTemp { get; set; } = true;
+    public bool OverlayGpuLoad { get; set; } = true;
+    public bool OverlayRam { get; set; } = true;
+    /// <summary>"TopRight", "TopLeft", "BottomRight", "BottomLeft".</summary>
+    public string OverlayPosition { get; set; } = "TopRight";
+    /// <summary>Background opacity in percent (the text itself stays fully readable).</summary>
+    public int OverlayOpacity { get; set; } = 55;
+    /// <summary>Text size in points: 11 (small), 12 (normal), 14 (large).</summary>
+    public int OverlayFontSize { get; set; } = 12;
+
+    // ── Account (Google / GitHub sign-in, settings backup) ──
+    public bool CloudAutoBackup { get; set; } = true;
 
     // ── Refresh ──
     public int RefreshMs { get; set; } = 1000;
@@ -106,17 +126,18 @@ public sealed class AppSettings
             var temp = FilePath + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(this, JsonOptions));
             File.Move(temp, FilePath, overwrite: true);
+            if (ReferenceEquals(this, Current)) Saved?.Invoke();
         }
         catch (Exception ex)
         {
-            Log.Error("Ayarlar kaydedilemedi", ex);
+            Log.Error("Settings could not be saved", ex);
         }
     }
 
     /// <summary>Fixes meaningless values from manual edits or older versions.</summary>
     private void Validate()
     {
-        if (Language is not ("tr" or "en")) Language = "tr";
+        if (Language is not ("tr" or "en")) Language = "en";
         RefreshMs = Math.Clamp(RefreshMs, 500, 10000);
         static (double, double) Fix(double warn, double hot, double dw, double dh)
             => warn is > 20 and < 120 && hot is > 20 and < 125 && warn < hot ? (warn, hot) : (dw, dh);
@@ -124,6 +145,55 @@ public sealed class AppSettings
         (GpuTempWarn, GpuTempHot) = Fix(GpuTempWarn, GpuTempHot, 75, 85);
         (DiskTempWarn, DiskTempHot) = Fix(DiskTempWarn, DiskTempHot, 55, 65);
         (BoardTempWarn, BoardTempHot) = Fix(BoardTempWarn, BoardTempHot, 60, 75);
+        if (OverlayPosition is not ("TopRight" or "TopLeft" or "BottomRight" or "BottomLeft")) OverlayPosition = "TopRight";
+        OverlayOpacity = Math.Clamp(OverlayOpacity, 20, 95);
+        OverlayFontSize = Math.Clamp(OverlayFontSize, 10, 16);
+    }
+
+    /// <summary>Raised after every successful save (e.g. to schedule a cloud backup).</summary>
+    public static event Action? Saved;
+
+    /// <summary>Replaces the current settings (restore from a cloud backup). Machine-specific values are kept.</summary>
+    public static void Replace(AppSettings restored)
+    {
+        var cur = Current;
+        restored.FirstRunCompleted = cur.FirstRunCompleted;
+        restored.TrayHintShown = cur.TrayHintShown;
+        restored.PawnIoInstallAttempted = cur.PawnIoInstallAttempted;
+        restored.PawnIoRepairAttempts = cur.PawnIoRepairAttempts;
+        restored.PawnIoLastRepairUtc = cur.PawnIoLastRepairUtc;
+        restored.StartWithWindows = cur.StartWithWindows; // the startup task belongs to this computer
+        restored.SettingsVersion = CurrentVersion;
+        restored.Validate();
+        Current = restored;
+        restored.Save();
+    }
+
+    /// <summary>The settings that are backed up (machine-specific values are left out).</summary>
+    public string ToBackupJson()
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(this, JsonOptions))!.AsObject();
+        foreach (var key in new[] { nameof(FirstRunCompleted), nameof(TrayHintShown), nameof(PawnIoInstallAttempted), nameof(PawnIoRepairAttempts),
+                                    nameof(PawnIoLastRepairUtc), nameof(StartWithWindows) })
+            node.Remove(key);
+        node["BackupApp"] = "PCUS";
+        node["BackupDate"] = DateTime.UtcNow.ToString("o");
+        return node.ToJsonString(JsonOptions);
+    }
+
+    public static AppSettings? FromBackupJson(string json)
+    {
+        try
+        {
+            var node = System.Text.Json.Nodes.JsonNode.Parse(json)?.AsObject();
+            if (node is null || node["BackupApp"]?.ToString() != "PCUS") return null;
+            return node.Deserialize<AppSettings>(JsonOptions);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Backup could not be read: " + ex.Message);
+            return null;
+        }
     }
 }
 

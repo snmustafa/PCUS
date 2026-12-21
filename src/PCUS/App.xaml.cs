@@ -26,6 +26,7 @@ public partial class App : Application
     private TrayService? _tray;
     private MainWindow? _window;
     private MainViewModel? _viewModel;
+    private Views.OverlayWindow? _overlay;
     private bool _exiting;
     private bool _isAdmin;
     private int _snapshotCount;
@@ -80,7 +81,8 @@ public partial class App : Application
         _isAdmin = IsAdministrator();
 
         _monitor = new HardwareMonitorService();
-        var actions = new AppActions { CopyText = CopyText, InstallDriverAsync = InstallDriverAsync };
+        var actions = new AppActions { CopyText = CopyText, RepairDriverAsync = RepairDriverAsync, ApplyOverlay = ApplyOverlay,
+                                   SettingsRestored = OnSettingsRestored };
         _viewModel = new MainViewModel(_monitor, new DispatcherSynchronizationContext(Dispatcher), _isAdmin, actions);
 
         _window = new MainWindow { DataContext = _viewModel };
@@ -96,6 +98,8 @@ public partial class App : Application
         if (!startHidden) _window.Show();
         else _viewModel.SetWindowHidden(true);
         _monitor.Start();
+        ApplyOverlay();
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         if (startHidden) Dispatcher.InvokeAsync(async () => { await Task.Delay(15000); if (_window?.IsVisible != true) ScheduleTrim(); });
 
         _ = Task.Run(FirstRunAndMaintenance);
@@ -116,6 +120,13 @@ public partial class App : Application
             _tray.OpenRequested += ShowMainWindow;
             _tray.ExitRequested += ExitApp;
             _tray.AutoStartToggled += enable => _ = SetAutoStartAsync(enable);
+            _tray.OverlayToggled += enable =>
+            {
+                AppSettings.Current.OverlayEnabled = enable;
+                AppSettings.Current.Save();
+                ApplyOverlay();
+                _viewModel?.Settings.RefreshOverlay();
+            };
         }
         catch (Exception ex)
         {
@@ -184,6 +195,8 @@ public partial class App : Application
     {
         _exiting = true;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        try { _overlay?.Close(); } catch { /* ignore */ }
         try { _tray?.Dispose(); } catch { /* ignore */ }
         try { _monitor?.Dispose(); } catch { /* ignore */ }
         try { _showEvent?.Set(); _showEvent?.Dispose(); _exitEvent?.Dispose(); } catch { /* ignore */ }
@@ -201,21 +214,97 @@ public partial class App : Application
         }
     }
 
+    // ── Live usage overlay ──────────────────────────────────────────────────
+
+    /// <summary>Shows, hides or restyles the overlay to match the settings.</summary>
+    private void ApplyOverlay()
+    {
+        try
+        {
+            if (AppSettings.Current.OverlayEnabled)
+            {
+                if (_overlay is null)
+                {
+                    _overlay = new Views.OverlayWindow();
+                    _overlay.Show();
+                    if (_monitor?.Latest is { } latest) _overlay.Update(latest);
+                    else _overlay.Visibility = Visibility.Hidden; // no data yet: don't show an empty box
+                }
+                else
+                {
+                    _overlay.ApplySettings();
+                    if (_monitor?.Latest is { } latest) _overlay.Update(latest);
+                }
+            }
+            else if (_overlay is not null)
+            {
+                _overlay.Close();
+                _overlay = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Overlay could not be updated", ex);
+        }
+    }
+
+    private void OnSettingsRestored()
+    {
+        Loc.Instance.SetLanguage(AppSettings.Current.Language);
+        ApplyOverlay();
+        _viewModel?.Settings.ReloadAll();
+        Log.Info("Settings restored from cloud backup");
+    }
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+        => Dispatcher.InvokeAsync(() => _overlay?.Reposition());
+
     // ── Live data: tray tooltip, alerts, driver check ───────────────────────
 
     private void OnSnapshot(SensorSnapshot s)
     {
         _tray?.UpdateTooltip(s);
+        _overlay?.Update(s);
         if (_window?.IsVisible == true) _viewModel?.Settings.UpdateResources();
         CheckAlerts(s);
 
-        // If there is no CPU temperature in the first readings and PawnIO isn't installed: automatic silent install (once)
-        if (++_snapshotCount == 3 && _isAdmin && s.Cpu?.Temperature is null
-            && !AppSettings.Current.PawnIoInstallAttempted && PawnIo.IsEmbedded && !PawnIo.IsInstalled())
+        // The processor's own sensor gives no temperature after the first readings: check the PawnIO driver
+        // step by step and repair it automatically if something is wrong (not only on first run).
+        if (++_snapshotCount == 4 && _isAdmin && s.Cpu?.TemperatureSource != "cpu")
+            _ = CheckDriverAsync(s.Cpu?.TemperatureSource);
+    }
+
+    private async Task CheckDriverAsync(string? currentSource)
+    {
+        try
         {
-            AppSettings.Current.PawnIoInstallAttempted = true;
-            AppSettings.Current.Save();
-            _ = InstallDriverAsync();
+            var state = await Task.Run(PawnIo.GetState);
+            Log.Info($"CPU temperature source: {currentSource ?? "none"} · PawnIO: {state.StatusKey} v{state.Version} " +
+                     $"service={state.ServiceExists}/{state.ServiceRunning} device={state.DeviceOpens}");
+            bool outdated = state.Version is { } v && v > new Version(0, 0) && v < PawnIo.MinimumVersion;
+            if (state.Healthy && !outdated)
+            {
+                // Driver is fine: this CPU simply doesn't expose its temperature to LibreHardwareMonitor.
+                // A backup source (motherboard, HWiNFO, Core Temp…) is used if available.
+                return;
+            }
+
+            var st = AppSettings.Current;
+            bool allowed = st.PawnIoRepairAttempts < 3 || st.PawnIoLastRepairUtc is null
+                           || DateTime.UtcNow - st.PawnIoLastRepairUtc > TimeSpan.FromDays(1);
+            if (!allowed || !PawnIo.IsEmbedded)
+            {
+                _viewModel?.SetDriverStatus(state.StatusKey == "pawn_blocked" ? "pawnio_blocked" : "pawnio_missing");
+                return;
+            }
+            st.PawnIoRepairAttempts++;
+            st.PawnIoLastRepairUtc = DateTime.UtcNow;
+            st.Save();
+            await RepairDriverAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Driver check failed", ex);
         }
     }
 
@@ -240,22 +329,29 @@ public partial class App : Application
         Log.Warn("Alert: " + text);
     }
 
-    private async Task<bool> InstallDriverAsync()
+    private async Task<PawnIoRepairResult> RepairDriverAsync()
     {
         _viewModel?.SetDriverStatus("pawnio_installing");
-        var ok = await PawnIo.InstallAsync();
-        if (ok)
+        var result = await PawnIo.RepairAsync();
+        switch (result)
         {
-            _monitor?.RequestReopen();
-            _viewModel?.SetDriverStatus("pawnio_done");
-            await Task.Delay(8000);
-            _viewModel?.SetDriverStatus(null);
+            case PawnIoRepairResult.Ok:
+                AppSettings.Current.PawnIoRepairAttempts = 0;
+                AppSettings.Current.Save();
+                _monitor?.RequestReopen();
+                _viewModel?.SetDriverStatus("pawnio_done");
+                await Task.Delay(8000);
+                _viewModel?.SetDriverStatus(null);
+                break;
+            case PawnIoRepairResult.RebootRequired:
+                _viewModel?.SetDriverStatus("pawnio_reboot");
+                break;
+            default:
+                _viewModel?.SetDriverStatus(PawnIo.GetState().StatusKey == "pawn_blocked" ? "pawnio_blocked" : "pawnio_failed");
+                break;
         }
-        else
-        {
-            _viewModel?.SetDriverStatus("pawnio_failed");
-        }
-        return ok;
+        _viewModel?.Settings.RefreshDriverState();
+        return result;
     }
 
     // ── First run and maintenance ───────────────────────────────────────────

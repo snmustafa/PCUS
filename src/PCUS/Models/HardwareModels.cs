@@ -122,7 +122,10 @@ public sealed record CpuSensors(
     double? CoreVoltage,
     IReadOnlyList<NamedValue> CoreLoads,
     IReadOnlyList<NamedValue> CoreTemps,
-    IReadOnlyList<CpuCore> Cores);
+    IReadOnlyList<CpuCore> Cores,
+    // Where the temperature came from: "cpu" (processor's own sensor via PawnIO), "board" (motherboard sensor chip),
+    // or a backup source ("hwinfo", "aida64", "coretemp", "lhm_wmi", "ohm_wmi", "acpi"). null = no temperature.
+    string? TemperatureSource = null);
 
 // Current values of a single physical core (null if not readable).
 public sealed record CpuCore(int Index, double? Load, double? ClockMhz, double? Temperature);

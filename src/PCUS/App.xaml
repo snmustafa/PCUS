@@ -35,6 +35,9 @@
             <DataTemplate DataType="{x:Type vm:CoolingViewModel}">
                 <views:CoolingView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DriversViewModel}">
+                <views:DriversView />
+            </DataTemplate>
             <DataTemplate DataType="{x:Type vm:SystemViewModel}">
                 <views:SystemView />
             </DataTemplate>

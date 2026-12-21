@@ -34,7 +34,7 @@ PCUS (PC Control Center) is a free, open-source Windows app that monitors all of
 - **Single file** – no installer wizard, no .NET to install. Download `PCUS.exe` and run it.
 - **Real data only** – if a value can't be read, PCUS says *"Not available"* instead of showing a made-up number.
 - **Lightweight** – sensors are read on a background thread, so the interface never freezes. While PCUS sits in the system tray, the interface is unloaded and memory is returned to Windows.
-- **Private** – no telemetry, no network access. The internet is only opened when you click a link.
+- **Private** – no telemetry, no ads, no accounts required. PCUS only goes online to check the latest GPU/CPU driver versions (vendor sites and this repository's `drivers.json`) and, if you sign in, to back up your settings to *your own* Google Drive or GitHub account.
 - **English / Türkçe** – switch the app language instantly in Settings.
 
 ## Features
@@ -49,7 +49,10 @@ PCUS (PC Control Center) is a free, open-source Windows app that monitors all of
 | **Motherboard** | Model, chipset, BIOS, socket, UEFI / Secure Boot / TPM / virtualization status, expansion slots, SATA/M.2 connectors, connected USB devices, temperature / fan / voltage sensors. |
 | **Cooling & Fans** | Motherboard, pump, GPU and USB-cooler fans with RPM, duty and history; all temperatures in one list; liquid-cooler detection. |
 | **System Info** | Windows version, uptime, a one-click copyable hardware summary, developer info and a Buy me a coffee link. |
-| **System tray** | Hover the tray icon to see CPU/GPU temperature and usage and RAM at a glance. |
+| **Drivers** | Graphics card and processor/chipset drivers only: installed version, latest version, *Up to date / Outdated / Missing* status and the official NVIDIA / AMD / Intel download link. |
+| **Live overlay** | Optional, tiny always-on-top text in a screen corner, e.g. `CPU 55°C · 5%  \|  GPU 48°C · 12%  \|  RAM 42%`. Click-through, semi-transparent, customizable in Settings. |
+| **Account** | Sign in with Google or GitHub to back up and restore your settings. |
+| **System tray** | Hover the tray icon to see CPU/GPU temperature and usage and RAM at a glance. Right-click to toggle the live overlay. |
 
 ## Screenshots
 
@@ -80,7 +83,7 @@ PCUS (PC Control Center) is a free, open-source Windows app that monitors all of
 When PCUS opens you see five cards: **Processor** (green), **Graphics Card** (red), **Memory** (purple), **Storage** (yellow) and **Motherboard** (pink). Values update every second. The processor card changes color with temperature: green when normal, yellow when warm, red when hot. **Click any card** to open that component's detail page.
 
 ### Sidebar
-Use the sidebar on the left to switch pages: Home, Processor, Graphics Card, Memory, Storage, Motherboard, Cooling and System. The gear icon at the bottom opens **Settings**.
+Use the sidebar on the left to switch pages: Home, Processor, Graphics Card, Memory, Storage, Motherboard, Cooling, Drivers and System. The gear icon at the bottom opens **Settings**.
 
 ### System tray (bottom-right corner)
 - Closing the window with **X** does not quit PCUS — it keeps running as a tray icon.
@@ -98,12 +101,16 @@ Use the sidebar on the left to switch pages: Home, Processor, Graphics Card, Mem
 | **High temperature notifications** | Notifies you when the CPU or GPU exceeds the hot limit (at most once every 10 minutes). |
 | **Refresh rate** | Refreshing less often uses fewer system resources. |
 | **Temperature limits** | Set the "Warm" and "Hot" thresholds; card colors and notifications follow them. |
-| **Sensor driver** | Shows the PawnIO driver status; use **Install / Repair** if something is wrong. |
+| **Sensor driver** | Shows the PawnIO driver status (installed, running, reachable); use **Install / Repair** if something is wrong. PCUS also repairs it automatically. |
+| **Live usage overlay** | Turn the corner overlay on/off; choose which values it shows, its corner, opacity and size. |
+| **Account** | Sign in with Google or GitHub, back up / restore settings, automatic backup. |
 | **PCUS resource usage** | PCUS's own RAM and CPU usage, live. |
 | **Log files** | Opens the folder with `pcus.log` if you need to report a problem. |
 
 ### FAQ
-- **CPU temperature shows "Not available".** Go to Settings → Sensor driver → **Install / Repair**, then restart PCUS. Make sure PCUS runs as administrator.
+- **CPU temperature shows "Not available".** Make sure PCUS runs as administrator, then go to Settings → Sensor driver → **Install / Repair**. If Windows *Memory integrity* or an anti-cheat blocks the driver, PCUS falls back to other sources: the motherboard's CPU sensor, or HWiNFO, AIDA64, Core Temp or LibreHardwareMonitor if one of them is running (for HWiNFO enable *Shared Memory Support*). The Processor page shows which source is used.
+- **The overlay is not visible in a game.** Like other overlays that are normal windows, it is not drawn over *exclusive* fullscreen. Use *borderless / windowed fullscreen* in the game.
+- **Which drivers are checked?** Only graphics card drivers (NVIDIA, AMD, Intel) and processor platform drivers (AMD Chipset Software, Intel Chipset Device Software, Intel Management Engine).
 - **My antivirus warned me.** Monitoring tools that access sensors at a low level (HWiNFO, LibreHardwareMonitor, etc.) sometimes trigger false positives. The full source code is in this repository, so you can review it and build it yourself.
 - **Some values never appear.** Not every motherboard or laptop exposes every sensor. PCUS never makes up values it can't read.
 - **How much RAM does PCUS use?** See it live in Settings → *PCUS resource usage*. While in the tray, the interface is unloaded and memory is returned to Windows.
@@ -124,14 +131,17 @@ cd PCUS
 build.bat
 ```
 
-`build.bat` downloads the PawnIO installer, builds a single self-contained `dist\PCUS.exe` and starts it. You can also open `PCUS.sln` in Visual Studio 2022; run Visual Studio **as administrator** to debug sensors.
+`build.bat` downloads the PawnIO installer, builds a single self-contained `dist\PCUS.exe` and starts it. To enable Google/GitHub sign-in in your build, follow [docs/LOGIN_SETUP.md](docs/LOGIN_SETUP.md) first. You can also open `PCUS.sln` in Visual Studio 2022; run Visual Studio **as administrator** to debug sensors.
 
 ### Project structure
 
 ```
 PCUS/
 ├─ build.bat                 Builds dist\PCUS.exe
+├─ setup-login.bat           Saves the Google/GitHub sign-in ids (see docs/LOGIN_SETUP.md)
+├─ drivers.json              Latest driver versions list (read by the app online)
 ├─ PCUS.sln
+├─ tests/PCUS.Tests/         Cross-platform self-test (dotnet run)
 └─ src/PCUS/
    ├─ Core/                  Settings, localization (EN/TR), logging, formatting
    ├─ Models/                Static hardware info and live sensor snapshots
@@ -154,6 +164,9 @@ PCUS/
 | Disk power-on hours, wear, errors | `MSFT_StorageReliabilityCounter` |
 | UEFI, Secure Boot, TPM, virtualization | Windows API, registry, `Win32_Tpm` |
 | Memory usage | `GlobalMemoryStatusEx` |
+| CPU temperature fallbacks | Motherboard sensor, HWiNFO / AIDA64 / Core Temp shared memory, LibreHardwareMonitor WMI, ACPI thermal zone |
+| Latest NVIDIA driver | NVIDIA's driver lookup service |
+| Latest AMD / Intel drivers | [`drivers.json`](drivers.json) in this repository |
 
 Settings and logs are stored in `%AppData%\PCUS`.
 

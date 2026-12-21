@@ -7,7 +7,7 @@ namespace Pcus.Core;
 /// Turkish / English texts. In XAML {c:T key}, in code Loc.T("key") / Loc.F("key", value).
 /// When the language changes, the whole UI switches instantly (no restart needed).
 /// </summary>
-public sealed class Loc : INotifyPropertyChanged
+public sealed partial class Loc : INotifyPropertyChanged
 {
     public static Loc Instance { get; } = new();
 
