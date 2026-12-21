@@ -50,7 +50,7 @@ PCUS (PC Control Center) is a free, open-source Windows app that monitors all of
 | **Cooling & Fans** | Motherboard, pump, GPU and USB-cooler fans with RPM, duty and history; all temperatures in one list; liquid-cooler detection. |
 | **System Info** | Windows version, uptime, a one-click copyable hardware summary, developer info and a Buy me a coffee link. |
 | **Drivers** | Graphics card and processor/chipset drivers only: installed version, latest version, *Up to date / Outdated / Missing* status and the official NVIDIA / AMD / Intel download link. |
-| **Live overlay** | Optional, tiny always-on-top text in a screen corner, e.g. `CPU 55°C · 5%  \|  GPU 48°C · 12%  \|  RAM 42%`. Click-through, semi-transparent, customizable in Settings. |
+| **Live overlay** | On by default (can be turned off): tiny always-on-top text in a screen corner, e.g. `CPU 55°C · 5%  \|  GPU 48°C · 12%  \|  RAM 42%`. Click-through, semi-transparent, customizable in Settings. |
 | **Account** | Sign in with Google or GitHub to back up and restore your settings. |
 | **System tray** | Hover the tray icon to see CPU/GPU temperature and usage and RAM at a glance. Right-click to toggle the live overlay. |
 

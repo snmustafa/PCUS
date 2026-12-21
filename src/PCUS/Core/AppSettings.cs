@@ -40,7 +40,7 @@ public sealed class AppSettings
     public DateTime? PawnIoLastRepairUtc { get; set; }
 
     // ── Live usage overlay (top-right indicator) ──
-    public bool OverlayEnabled { get; set; }
+    public bool OverlayEnabled { get; set; } = true;
     public bool OverlayCpuTemp { get; set; } = true;
     public bool OverlayCpuLoad { get; set; } = true;
     public bool OverlayGpuTemp { get; set; } = true;

@@ -5,7 +5,7 @@ Windows will ask for administrator permission (needed for CPU temperature, SMART
 
 ### New
 - **Drivers page:** checks only graphics card and processor/chipset drivers (NVIDIA, AMD, Intel). Shows the installed version, the latest version, whether it is up to date, outdated or missing, and the official download link.
-- **Live usage overlay:** an optional tiny, semi-transparent, always-on-top line in a screen corner, e.g. `CPU 55°C · 5%  |  GPU 48°C · 12%  |  RAM 42%`. Mouse clicks pass through it. Choose the values, corner, opacity and size in Settings, or toggle it from the tray menu.
+- **Live usage overlay (on by default):** a tiny, semi-transparent, always-on-top line in a screen corner, e.g. `CPU 55°C · 5%  |  GPU 48°C · 12%  |  RAM 42%`. Mouse clicks pass through it. Choose the values, corner, opacity and size in Settings, or turn it off there or from the tray menu.
 - **Sign in with Google or GitHub** to back up and restore your settings (Google Drive app folder or a secret GitHub Gist), with optional automatic backup.
 
 ### CPU temperature
