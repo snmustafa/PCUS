@@ -118,13 +118,15 @@ if errorlevel 1 (
     )
 )
 
-rem ---------- 4) Release (exe) ----------
-echo  Publishing release v%VER% ^(uploading PCUS.exe, this can take a few minutes^)...
+rem ---------- 4) Release (installer + portable exe) ----------
+set ASSETS="dist\PCUS.exe"
+if exist "dist\PCUS-Setup.exe" set ASSETS="dist\PCUS-Setup.exe" "dist\PCUS.exe"
+echo  Publishing release v%VER% ^(uploading PCUS-Setup.exe and PCUS.exe, this can take a few minutes^)...
 gh release view "v%VER%" --repo "%GHUSER%/%REPO%" >nul 2>nul
 if errorlevel 1 (
-    gh release create "v%VER%" "dist\PCUS.exe" --repo "%GHUSER%/%REPO%" --title "PCUS v%VER% - PC Control Center" --notes-file RELEASE_NOTES.md --latest >> "%LOG%" 2>&1
+    gh release create "v%VER%" %ASSETS% --repo "%GHUSER%/%REPO%" --title "PCUS v%VER% - PC Control Center" --notes-file RELEASE_NOTES.md --latest >> "%LOG%" 2>&1
 ) else (
-    gh release upload "v%VER%" "dist\PCUS.exe" --repo "%GHUSER%/%REPO%" --clobber >> "%LOG%" 2>&1
+    gh release upload "v%VER%" %ASSETS% --repo "%GHUSER%/%REPO%" --clobber >> "%LOG%" 2>&1
 )
 if errorlevel 1 (
     echo  ERROR: Could not publish the release. See publish.log.

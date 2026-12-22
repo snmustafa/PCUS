@@ -1,9 +1,13 @@
-## PCUS — PC Control Center v0.6.0
+## PCUS — PC Control Center v0.6.1
 
-**Download `PCUS.exe` below and run it.** Everything is inside a single exe; .NET does not need to be installed.
+**Download `PCUS-Setup.exe` below and run it.** PCUS is installed to Program Files, gets Start menu/desktop shortcuts and appears in *Apps & features* with an uninstaller. .NET does not need to be installed.
+Prefer no installation? Download the portable `PCUS.exe` instead.
 Windows will ask for administrator permission (needed for CPU temperature, SMART and motherboard sensors).
 
-### New
+### New in v0.6.1
+- **Installer:** `PCUS-Setup.exe` installs PCUS to Program Files, so it stays after a restart, starts with Windows, has Start menu/desktop shortcuts and can be uninstalled from *Apps & features* / Control Panel.
+
+### Included from v0.6.0
 - **Drivers page:** checks only graphics card and processor/chipset drivers (NVIDIA, AMD, Intel). Shows the installed version, the latest version, whether it is up to date, outdated or missing, and the official download link.
 - **Live usage overlay (on by default):** a tiny, semi-transparent, always-on-top line in a screen corner, e.g. `CPU 55°C · 5%  |  GPU 48°C · 12%  |  RAM 42%`. Mouse clicks pass through it. Choose the values, corner, opacity and size in Settings, or turn it off there or from the tray menu.
 - **Sign in with Google or GitHub** to back up and restore your settings (Google Drive app folder or a secret GitHub Gist), with optional automatic backup.

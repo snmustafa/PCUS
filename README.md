@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ Download PCUS.exe</b></a> ·
+  <a href="../../releases/latest"><b>⬇ Download PCUS-Setup.exe</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#how-to-use">How to use</a> ·
   <a href="#build-from-source">Build from source</a>
@@ -66,12 +66,14 @@ PCUS (PC Control Center) is a free, open-source Windows app that monitors all of
 
 ## Installation
 
-1. **Download** `PCUS.exe` from the [latest release](../../releases/latest).
-2. **Run it.** Windows asks for **administrator permission** — click **Yes**. PCUS needs it to read CPU temperature, SMART data and motherboard sensors.
-3. **SmartScreen warning?** If you see *"Windows protected your PC"*, click **More info → Run anyway**. This appears because the exe is not code-signed yet.
-4. **That's it.** On first launch PCUS:
-   - silently installs the signed **PawnIO** sensor driver if the CPU temperature can't be read (the installer is embedded in the exe),
-   - enables **Start with Windows**, so it starts quietly in the tray when you sign in. You can turn this off in Settings.
+1. **Download** `PCUS-Setup.exe` from the [latest release](../../releases/latest).
+2. **Run it** and follow the steps. Windows asks for **administrator permission** — click **Yes**. PCUS needs it to read CPU temperature, SMART data and motherboard sensors.
+3. **SmartScreen warning?** If you see *"Windows protected your PC"*, click **More info → Run anyway**. This appears because the installer is not code-signed yet.
+4. **That's it.** PCUS is installed to `C:\Program Files\PCUS`, gets a Start menu (and optional desktop) shortcut and appears in *Settings → Apps* / *Control Panel → Programs and Features*, where you can uninstall it. On first launch PCUS:
+   - silently installs the signed **PawnIO** sensor driver if the CPU temperature can't be read,
+   - enables **Start with Windows**: after a restart it starts quietly in the tray (and shows the live overlay in the top-right corner). You can turn this off in Settings.
+
+**Portable version:** `PCUS.exe` from the same release runs without installing. Keep it in a permanent folder (not Downloads).
 
 **Requirements:** Windows 10 or 11 (64-bit), administrator rights.
 
@@ -116,10 +118,7 @@ Use the sidebar on the left to switch pages: Home, Processor, Graphics Card, Mem
 - **How much RAM does PCUS use?** See it live in Settings → *PCUS resource usage*. While in the tray, the interface is unloaded and memory is returned to Windows.
 
 ### Uninstall
-1. Turn off **Start with Windows** in Settings.
-2. Right-click the tray icon → **Exit**.
-3. Delete `PCUS.exe` and the `%AppData%\PCUS` folder.
-4. (Optional) Remove the PawnIO driver from *Windows Settings → Apps*.
+Open *Settings → Apps* (or *Control Panel → Programs and Features*), select **PCUS - PC Control Center** and click **Uninstall**. The uninstaller closes PCUS, removes its startup entry and asks whether to delete your settings. The PawnIO driver is listed separately and can be removed the same way.
 
 ## Build from source
 
@@ -131,13 +130,14 @@ cd PCUS
 build.bat
 ```
 
-`build.bat` downloads the PawnIO installer, builds a single self-contained `dist\PCUS.exe` and starts it. To enable Google/GitHub sign-in in your build, follow [docs/LOGIN_SETUP.md](docs/LOGIN_SETUP.md) first. You can also open `PCUS.sln` in Visual Studio 2022; run Visual Studio **as administrator** to debug sensors.
+`build.bat` downloads the PawnIO installer, builds a single self-contained `dist\PCUS.exe`, builds the installer `dist\PCUS-Setup.exe` (it downloads [Inno Setup](https://jrsoftware.org/isinfo.php) into `tools\` the first time) and starts PCUS. To enable Google/GitHub sign-in in your build, follow [docs/LOGIN_SETUP.md](docs/LOGIN_SETUP.md) first. You can also open `PCUS.sln` in Visual Studio 2022; run Visual Studio **as administrator** to debug sensors.
 
 ### Project structure
 
 ```
 PCUS/
-├─ build.bat                 Builds dist\PCUS.exe
+├─ build.bat                 Builds dist\PCUS.exe and dist\PCUS-Setup.exe
+├─ installer/PCUS.iss        Installer script (Inno Setup)
 ├─ setup-login.bat           Saves the Google/GitHub sign-in ids (see docs/LOGIN_SETUP.md)
 ├─ drivers.json              Latest driver versions list (read by the app online)
 ├─ PCUS.sln

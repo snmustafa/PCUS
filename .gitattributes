@@ -7,3 +7,5 @@
 *.manifest text eol=crlf
 *.png binary
 *.ico binary
+*.bmp binary
+*.iss text eol=crlf

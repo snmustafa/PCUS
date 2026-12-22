@@ -12,3 +12,6 @@ publish.log
 
 # Sign-in client ids (embedded into PCUS.exe at build time, never committed)
 src/PCUS/oauth.json
+
+# Inno Setup used by build.bat to make the installer
+tools/

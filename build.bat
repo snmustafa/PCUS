@@ -45,8 +45,12 @@ if errorlevel 1 goto failed
 
 del /f /q "%~dp0dist\*.pdb" >nul 2>nul
 echo BUILD_OK>> "%~dp0build.log"
+
+rem --- Installer: dist\PCUS-Setup.exe (Inno Setup; downloaded once into .\tools if it is not installed) ---
+call :setup
 echo  ============================================
 echo    Done: dist\PCUS.exe
+if exist "%~dp0dist\PCUS-Setup.exe" echo          dist\PCUS-Setup.exe  ^(installer^)
 echo  ============================================
 echo.
 if /i "%CI%"=="--ci" exit /b 0
@@ -68,3 +72,48 @@ echo  Build failed. See build.log for details.
 echo.
 if /i not "%CI%"=="--ci" pause
 exit /b 1
+
+rem ============================================================
+rem  Builds dist\PCUS-Setup.exe. Never fails the build: without Inno Setup only the portable exe is made.
+rem ============================================================
+:setup
+set "VER="
+for /f "tokens=3 delims=<>" %%v in ('findstr /c:"<Version>" "%~dp0src\PCUS\PCUS.csproj"') do set "VER=%%v"
+if "%VER%"=="" set "VER=0.0.0"
+del /f /q "%~dp0dist\PCUS-Setup.exe" >nul 2>nul
+set "ISCC=%~dp0tools\InnoSetup\ISCC.exe"
+if exist "%ISCC%" goto setup_build
+set "ISCC=%ProgramFiles%\Inno Setup 7\ISCC.exe"
+if exist "%ISCC%" goto setup_build
+set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+if exist "%ISCC%" goto setup_build
+set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe"
+if exist "%ISCC%" goto setup_build
+set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+if exist "%ISCC%" goto setup_build
+
+echo  Downloading Inno Setup (used to build the installer, only once)...
+if not exist "%~dp0tools" mkdir "%~dp0tools"
+curl.exe -L -f -s -S --retry 2 -o "%~dp0tools\innosetup.exe" "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe" >> "%~dp0build.log" 2>&1
+if errorlevel 1 goto setup_missing
+"%~dp0tools\innosetup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CURRENTUSER /NOICONS /DIR="%~dp0tools\InnoSetup" >> "%~dp0build.log" 2>&1
+del /f /q "%~dp0tools\innosetup.exe" >nul 2>nul
+set "ISCC=%~dp0tools\InnoSetup\ISCC.exe"
+if not exist "%ISCC%" goto setup_missing
+
+:setup_build
+echo  Building the installer (PCUS-Setup.exe)...
+"%ISCC%" /Q /DMyAppVersion=%VER% "%~dp0installer\PCUS.iss" >> "%~dp0build.log" 2>&1
+if errorlevel 1 (
+    echo  WARNING: The installer could not be built. See build.log. dist\PCUS.exe works without it.
+    echo SETUP_FAILED>> "%~dp0build.log"
+    exit /b 0
+)
+echo SETUP_OK>> "%~dp0build.log"
+exit /b 0
+
+:setup_missing
+echo  WARNING: Inno Setup could not be installed, so PCUS-Setup.exe was not built. dist\PCUS.exe still works.
+echo SETUP_SKIPPED>> "%~dp0build.log"
+exit /b 0
+
