@@ -76,7 +76,9 @@ Name: "{autoprograms}\PCUS"; Filename: "{app}\{#MyAppExe}"; Comment: "{#MyAppLon
 Name: "{autodesktop}\PCUS"; Filename: "{app}\{#MyAppExe}"; Comment: "{#MyAppLongName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchPcus}"; Flags: nowait postinstall skipifsilent
+; PCUS.exe requires administrator rights (sensors). Post-install entries run as the non-elevated user by default,
+; which fails with error 740, so start it from the already elevated setup instead.
+Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchPcus}"; Flags: nowait postinstall skipifsilent runascurrentuser
 
 [UninstallRun]
 ; Stop PCUS and remove its "Start with Windows" task before the files are deleted
